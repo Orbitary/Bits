@@ -9,24 +9,15 @@ package xyz.orbitary.bits;
 import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
-import xyz.orbitary.bits.fabric.module.command.FabricCommandManager;
-import xyz.orbitary.bits.fabric.module.command.ServerCommandArguments;
-import xyz.orbitary.bits.fabric.module.command.ServerCommandContext;
-import xyz.orbitary.bits.lifecycle.manager.BitsModule;
 import xyz.orbitary.bits.log.FabricBitsLogger;
 import xyz.orbitary.bits.log.Logger;
-import xyz.orbitary.bits.wrapper.collection.AddableList;
-import xyz.orbitary.bits.mc.module.command.CommandErrors;
 import xyz.orbitary.bits.mc.permission.Permission;
 
 import java.util.Locale;
@@ -86,18 +77,6 @@ public class ServerBitsFabric extends BitsFabric {
     public boolean hasPermission(Audience audience, Permission permission) {
         if (audience instanceof ServerPlayer player) return Permissions.check(player, permission.toString());
         return true;
-    }
-
-    @Override
-    protected AddableList<BitsModule> modules() {
-        return super.modules().add(new FabricCommandManager<CommandSourceStack>(
-          ServerCommandContext.class,
-          context -> new ServerCommandContext(context.getSource()),
-          ServerCommandArguments::registerDefaults,
-          (source, error) -> source.sendFailure(Component.literal(CommandErrors.message(error))),
-          (source, node) -> Permissions.check(source, node, false),
-          dispatcherCallback -> CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcherCallback.accept(dispatcher))
-        ));
     }
 
 }
