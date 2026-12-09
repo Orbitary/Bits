@@ -23,4 +23,14 @@ public final class PermissionDeniedException extends RuntimeException {
         super("Missing permission", null, false, false);
     }
 
+
+    /**
+     * @return the message shown to the source
+     *
+     * @since 0.1.13
+     */
+    public String userMessage() {
+        return "You cannot use this command.";
+    }
+
 }

@@ -26,4 +26,13 @@ public interface Condition<A> {
      */
     boolean test(A actor);
 
+    /**
+     * @return the message shown to the actor when this condition fails
+     *
+     * @since 0.1.13
+     */
+    default String failureMessage() {
+        return "You cannot use this command.";
+    }
+
 }

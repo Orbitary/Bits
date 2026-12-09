@@ -15,8 +15,8 @@ package xyz.orbitary.bits.mc.module.command;
  * @since 0.1.6
  */
 public final class ConditionFailedException extends RuntimeException {
-
     private final Class<?> condition;
+    private final String userMessage;
 
     /**
      * @param condition the class of the condition that failed
@@ -24,8 +24,28 @@ public final class ConditionFailedException extends RuntimeException {
      * @since 0.1.6
      */
     public ConditionFailedException(Class<?> condition) {
+        this(condition, "You cannot use this command.");
+    }
+
+    /**
+     * @param condition   the class of the condition that failed
+     * @param userMessage the message shown to the source
+     *
+     * @since 0.1.13
+     */
+    public ConditionFailedException(Class<?> condition, String userMessage) {
         super("Condition failed: " + condition.getName(), null, false, false);
         this.condition = condition;
+        this.userMessage = userMessage;
+    }
+
+    /**
+     * @return the message shown to the source
+     *
+     * @since 0.1.13
+     */
+    public String userMessage() {
+        return userMessage;
     }
 
     /**

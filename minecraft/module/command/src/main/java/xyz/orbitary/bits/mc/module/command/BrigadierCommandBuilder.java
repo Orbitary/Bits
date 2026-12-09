@@ -273,7 +273,7 @@ public final class BrigadierCommandBuilder<S> {
         S source = context.getSource();
         try {
             Condition<S> failed = failedCondition(command, source);
-            if (failed != null) throw new ConditionFailedException(failed.getClass());
+            if (failed != null) throw new ConditionFailedException(failed.getClass(), failed.failureMessage());
             if (!command.permissions().allows(node -> hasPermission.test(source, node))) throw new PermissionDeniedException();
 
             Object[] constructorArguments = resolveArguments(command.constructor(), command.constructorParameters(), context);
