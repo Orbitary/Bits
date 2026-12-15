@@ -11,14 +11,19 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 import xyz.orbitary.bits.log.FabricBitsLogger;
 import xyz.orbitary.bits.log.Logger;
 import xyz.orbitary.bits.mc.permission.Permission;
+import xyz.orbitary.bits.util.UpdateChecker;
 
 import java.util.Locale;
 
@@ -39,7 +44,20 @@ public class ServerBitsFabric extends BitsFabric {
         var bits = new ServerBitsFabric();
         bits.startup();
         bits.initialise();
+
+        var configFile = FabricLoader.getInstance().getConfigDir().resolve("bits.yml");
+        UpdateChecker.writeDefaultConfig(configFile);
+        if (UpdateChecker.isEnabled(configFile)) {
+            UpdateChecker.startDailyChecks("fabric", currentVersion(), Logger::warn);
+        }
+
         return bits;
+    }
+
+    private static String currentVersion() {
+        return FabricLoader.getInstance().getModContainer("bits")
+          .map(container -> container.getMetadata().getVersion().getFriendlyString())
+          .orElse("");
     }
 
     @Override
@@ -54,6 +72,13 @@ public class ServerBitsFabric extends BitsFabric {
             this.adventure = null;
         });
         ServerTickEvents.END_SERVER_TICK.register(_ -> tickAll());
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            var player = handler.player;
+            if (!Permissions.check(player, "bits.admin")) return;
+            if (!UpdateChecker.isUpdateAvailable(currentVersion())) return;
+
+            player.sendSystemMessage(Component.literal("Bits update available: " + UpdateChecker.getLatestBaseVersion() + " (you have " + currentVersion() + "). Download: " + UpdateChecker.PROJECT_URL).withStyle(ChatFormatting.YELLOW));
+        });
     }
 
     @Override
