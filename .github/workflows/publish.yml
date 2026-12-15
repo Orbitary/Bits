@@ -21,6 +21,10 @@ jobs:
             paperApi: "26.2.build.+"
             fabricMcVersion: "26.2"
             fabricApi: "0.161.2+26.2"
+          - mc: "26.3"
+            paperApi: "26.3.build.+"
+            fabricMcVersion: "26.3"
+            fabricApi: "0.169.4+26.3"
           - mc: "26.4"
             paperApi: "26.4.build.+"
             fabricMcVersion: "26.4"
@@ -75,10 +79,10 @@ jobs:
             paperApi: "26.2.build.+"
             fabricMcVersion: "26.2"
             fabricApi: "0.161.2+26.2"
-          - mc: "26.4"
-            paperApi: "26.4.build.+"
-            fabricMcVersion: "26.4"
-            fabricApi: "0.169.4+26.4"
+          - mc: "26.3"
+            paperApi: "26.3.build.+"
+            fabricMcVersion: "26.3"
+            fabricApi: "0.169.4+26.3"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

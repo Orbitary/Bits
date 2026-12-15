@@ -12,7 +12,7 @@ plugins {
     alias(fabricLibs.plugins.fabric.loom)
 }
 
-val fabricMc = providers.gradleProperty("fabricMc").orNull ?: "26.3"
+val fabricMc = providers.gradleProperty("fabricMc").orNull ?: "26.4"
 val fabricMcVersion = providers.gradleProperty("fabricMcVersion").orNull ?: fabricMc
 val fabricApi = providers.gradleProperty("fabricApi").orNull
 version = "${rootProject.version}-$fabricMc"

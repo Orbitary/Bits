@@ -20,7 +20,7 @@ plugins {
 }
 
 val paperweightPlugin = paperLibs.plugins.paperweight.userdev.get().pluginId
-val paperMc = providers.gradleProperty("paperMc").orNull ?: "26.3"
+val paperMc = providers.gradleProperty("paperMc").orNull ?: "26.4"
 val paperApiVersion = providers.gradleProperty("paperApi").orNull
     ?: paperLibs.versions.paper.api.get()
 

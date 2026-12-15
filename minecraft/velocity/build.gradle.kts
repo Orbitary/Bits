@@ -9,7 +9,7 @@ import org.gradle.api.tasks.SourceSetContainer
 import xyz.bitsquidd.util.providedApi
 import xyz.bitsquidd.util.shade
 
-val velocityMc = providers.gradleProperty("velocityMc").orNull ?: "26.3"
+val velocityMc = providers.gradleProperty("velocityMc").orNull ?: "26.4"
 
 allprojects {
     group = "xyz.orbitary.bits.velocity"

@@ -1,5 +1,5 @@
 [versions]
-paper-api = "26.3.build.+"
+paper-api = "26.4.build.+"
 
 [libraries]
 bstats = { group = "org.bstats", name = "bstats-bukkit", version = "3.2.1" }
