@@ -107,3 +107,19 @@ jobs:
         env:
           BITS_REPO_USERNAME: ${{ secrets.BITS_REPO_USERNAME }}
           BITS_REPO_PASSWORD: ${{ secrets.BITS_REPO_PASSWORD }}
+
+  modrinth:
+    needs: [release, publish-variants]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload to Modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_CHANGELOG: ${{ needs.release.outputs.changelog }}
+        run: |
+          if [ -z "$MODRINTH_TOKEN" ]; then
+            echo "::warning::MODRINTH_TOKEN secret is not set - skipping Modrinth upload"
+            exit 0
+          fi
+          python3 scripts/modrinth-upload.py --version "${{ needs.release.outputs.version }}" --sync-project
