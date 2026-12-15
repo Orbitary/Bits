@@ -11,12 +11,7 @@ import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 
 import xyz.orbitary.bits.mc.sendable.Receiver;
-import xyz.orbitary.bits.mc.sendable.SendableFilter;
 import xyz.orbitary.bits.mc.sendable.VelocityReceiver;
-import xyz.orbitary.bits.mc.sendable.collection.WeakStorage;
-import xyz.orbitary.bits.mc.sendable.impl.SendableHandle;
-import xyz.orbitary.bits.mc.sendable.impl.SendableState;
-import xyz.orbitary.bits.mc.sendable.impl.bossbar.AbstractBossbar;
 import xyz.orbitary.bits.mc.sendable.impl.bossbar.BossbarManager;
 import xyz.orbitary.bits.mc.sendable.impl.bossbar.data.BossBarColor;
 import xyz.orbitary.bits.mc.sendable.impl.bossbar.data.BossBarOverlay;
@@ -28,36 +23,19 @@ import java.util.concurrent.ConcurrentHashMap;
 
 
 public class VelocityBossbarManager extends BossbarManager {
-    private static final int MAX_BOSSBARS = 10; // Arbitrary limit for allowed bossbars
 
     private final Map<UUID, BossBar[]> bossbars = new ConcurrentHashMap<>();
 
     @Override
-    protected void render(Receiver receiver, WeakStorage<? extends AbstractBossbar> storage) {
-        if (!(receiver instanceof VelocityReceiver velocityReceiver)) return;
-
+    protected void applyBossbar(Receiver receiver, int index, Component content, BossBarColor color, BossBarOverlay overlay, Percentage progress) {
         BossBar[] bars = bossbars.get(receiver.getUniqueId());
         if (bars == null) return;
 
-        for (int i = 0; i < MAX_BOSSBARS; i++) {
-            SendableHandle<? extends AbstractBossbar> handle = storage.getFirst(SendableFilter.withData(BOSSBAR_INDEX, i)).orElse(null);
-            BossBar bar = bars[i];
-            if (handle == null) {
-                if (!bar.name().equals(Component.empty())) bar.name(Component.empty());
-                if (bar.progress() != Percentage.ZERO.get()) bar.progress(Percentage.ZERO.get());
-                continue;
-            }
-
-            SendableState state = handle.state(receiver);
-            Component content = handle.definition().content(state);
-            if (!bar.name().equals(content)) bar.name(content);
-            float progress = handle.definition().progress(state).get();
-            if (bar.progress() != progress) bar.progress(progress);
-            BossBar.Color color = toAdventureColor(handle.definition().color(state));
-            if (bar.color() != color) bar.color(color);
-            BossBar.Overlay overlay = toAdventureOverlay(handle.definition().overlay(state));
-            if (bar.overlay() != overlay) bar.overlay(overlay);
-        }
+        BossBar bar = bars[index];
+        bar.name(content);
+        bar.progress(progress.get());
+        bar.color(toAdventureColor(color));
+        bar.overlay(toAdventureOverlay(overlay));
     }
 
     static BossBar.Color toAdventureColor(BossBarColor color) {
@@ -83,8 +61,7 @@ public class VelocityBossbarManager extends BossbarManager {
     }
 
     @Override
-    protected void startupReceiver(Receiver receiver) {
-        super.startupReceiver(receiver);
+    protected void createBossbars(Receiver receiver) {
         if (!(receiver instanceof VelocityReceiver velocityReceiver)) return;
 
         BossBar[] bars = new BossBar[MAX_BOSSBARS];
@@ -96,8 +73,7 @@ public class VelocityBossbarManager extends BossbarManager {
     }
 
     @Override
-    protected void shutdownReceiver(Receiver receiver) {
-        super.shutdownReceiver(receiver);
+    protected void destroyBossbars(Receiver receiver) {
         BossBar[] bars = bossbars.remove(receiver.getUniqueId());
         if (bars != null && receiver instanceof VelocityReceiver velocityReceiver) {
             for (BossBar bar : bars) velocityReceiver.getAudience().hideBossBar(bar);

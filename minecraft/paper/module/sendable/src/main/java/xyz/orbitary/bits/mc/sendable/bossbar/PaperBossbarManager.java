@@ -19,11 +19,6 @@ import net.minecraft.world.BossEvent;
 import xyz.orbitary.bits.Bits;
 import xyz.orbitary.bits.mc.sendable.PaperReceiver;
 import xyz.orbitary.bits.mc.sendable.Receiver;
-import xyz.orbitary.bits.mc.sendable.SendableFilter;
-import xyz.orbitary.bits.mc.sendable.collection.WeakStorage;
-import xyz.orbitary.bits.mc.sendable.impl.SendableHandle;
-import xyz.orbitary.bits.mc.sendable.impl.SendableState;
-import xyz.orbitary.bits.mc.sendable.impl.bossbar.AbstractBossbar;
 import xyz.orbitary.bits.mc.sendable.impl.bossbar.BossbarManager;
 import xyz.orbitary.bits.mc.sendable.impl.bossbar.data.BossBarColor;
 import xyz.orbitary.bits.mc.sendable.impl.bossbar.data.BossBarOverlay;
@@ -38,59 +33,17 @@ import java.util.concurrent.ConcurrentHashMap;
 
 
 public class PaperBossbarManager extends BossbarManager {
-    private static final int MAX_BOSSBARS = 10; // Arbitrary limit for allowed bossbars
 
     private final ConcurrentHashMap<UUID, ConcurrentHashMap<Integer, BossEvent>> bossbarIds = new ConcurrentHashMap<>();
-    private final Map<UUID, boolean[]> blankSlots = new ConcurrentHashMap<>();
 
     @Override
-    protected void render(Receiver receiver, WeakStorage<? extends AbstractBossbar> storage) {
+    protected void applyBossbar(Receiver receiver, int index, Component content, BossBarColor color, BossBarOverlay overlay, Percentage progress) {
         if (!(receiver instanceof PaperReceiver paperReceiver)) return;
 
-        boolean[] blank = blankSlots.computeIfAbsent(receiver.getUniqueId(), _ -> new boolean[MAX_BOSSBARS]);
-
-        for (int i = 0; i < MAX_BOSSBARS; i++) {
-            SendableHandle<? extends AbstractBossbar> handle = storage.getFirst(SendableFilter.withData(BOSSBAR_INDEX, i)).orElse(null);
-
-            if (handle == null) {
-                if (blank[i]) continue; // Already blank, nothing to re-render
-                blank[i] = true;
-                sendEventPacket(paperReceiver, i, Component.empty(), BossBarColor.DEFAULT, BossBarOverlay.DEFAULT, Percentage.ZERO);
-                continue;
-            }
-
-            blank[i] = false;
-            SendableState state = handle.state(receiver);
-            sendEventPacket(
-              paperReceiver,
-              i,
-              handle.definition().content(state),
-              handle.definition().color(state),
-              handle.definition().overlay(state),
-              handle.definition().progress(state)
-            );
-        }
-    }
-
-    private Optional<BossEvent> getBossEvent(UUID uuid, int index) {
-        ConcurrentHashMap<Integer, BossEvent> bossEvents = bossbarIds.get(uuid);
-        if (bossEvents == null) return Optional.empty();
-        return Optional.ofNullable(bossEvents.get(index));
-    }
-
-
-    private void sendEventPacket(
-      PaperReceiver receiver,
-      int index,
-      Component component,
-      BossBarColor color,
-      BossBarOverlay overlay,
-      Percentage progress
-    ) {
-        BossEvent bossEvent = getBossEvent(receiver.getUniqueId(), index).orElse(null);
+        BossEvent bossEvent = getBossEvent(paperReceiver.getUniqueId(), index).orElse(null);
         if (bossEvent == null) return; // Should never happen, we check just in case.
 
-        net.minecraft.network.chat.Component nmsComponent = PaperAdventure.asVanillaNullToEmpty(component);
+        net.minecraft.network.chat.Component nmsComponent = PaperAdventure.asVanillaNullToEmpty(content);
         BossEvent.BossBarColor nmsColor = switch (color) {
             case PINK -> BossEvent.BossBarColor.PINK;
             case BLUE -> BossEvent.BossBarColor.BLUE;
@@ -114,7 +67,6 @@ public class PaperBossbarManager extends BossbarManager {
         boolean hasNameChanged = false;
         boolean hasStyleChanged = false;
         boolean hasProgressChanged = false;
-
 
         if (!bossEvent.getName().equals(nmsComponent)) {
             bossEvent.setName(nmsComponent);
@@ -140,13 +92,17 @@ public class PaperBossbarManager extends BossbarManager {
         if (hasStyleChanged) packets.add(ClientboundBossEventPacket.createUpdateStylePacket(bossEvent));
         if (hasProgressChanged) packets.add(ClientboundBossEventPacket.createUpdateProgressPacket(bossEvent));
 
-        receiver.sendPackets(packets);
+        paperReceiver.sendPackets(packets);
     }
 
+    private Optional<BossEvent> getBossEvent(UUID uuid, int index) {
+        ConcurrentHashMap<Integer, BossEvent> bossEvents = bossbarIds.get(uuid);
+        if (bossEvents == null) return Optional.empty();
+        return Optional.ofNullable(bossEvents.get(index));
+    }
 
     @Override
-    protected void startupReceiver(Receiver receiver) {
-        super.startupReceiver(receiver);
+    protected void createBossbars(Receiver receiver) {
         if (!(receiver instanceof PaperReceiver paperReceiver)) return;
 
         Map<Integer, BossEvent> bossEvents = new ConcurrentHashMap<>();
@@ -162,10 +118,8 @@ public class PaperBossbarManager extends BossbarManager {
     }
 
     @Override
-    protected void shutdownReceiver(Receiver receiver) {
-        super.shutdownReceiver(receiver);
+    protected void destroyBossbars(Receiver receiver) {
         bossbarIds.remove(receiver.getUniqueId());
-        blankSlots.remove(receiver.getUniqueId());
     }
 
 }
