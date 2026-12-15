@@ -60,6 +60,7 @@ dependencies {
 
     // Optional: Platform-specific modules
     implementation("xyz.orbitary.bits.paper:sendable:0.2.0-26.3")
+    implementation("xyz.orbitary.bits.velocity:sendable:0.2.0-26.3")
     implementation("xyz.orbitary.bits.paper:command:0.2.0-26.3")
     implementation("xyz.orbitary.bits.velocity:command:0.2.0-26.3")
 }
@@ -86,6 +87,7 @@ dependencies {
 
     // Optional: Platform-specific modules
     implementation 'xyz.orbitary.bits.paper:sendable:0.2.0-26.3'
+    implementation 'xyz.orbitary.bits.velocity:sendable:0.2.0-26.3'
     implementation 'xyz.orbitary.bits.paper:command:0.2.0-26.3'
     implementation 'xyz.orbitary.bits.velocity:command:0.2.0-26.3'
 }

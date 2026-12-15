@@ -44,6 +44,7 @@ jobs:
           :minecraft:fabric:compileClientJava
           :minecraft:velocity:compileJava
           :minecraft:velocity:module:command:compileJava
+          :minecraft:velocity:module:sendable:compileJava
           -PpaperMc=${{ matrix.mc }}
           -PpaperApi=${{ matrix.paperApi }}
           -PfabricMc=${{ matrix.mc }}
@@ -97,6 +98,7 @@ jobs:
           :minecraft:fabric:publish
           :minecraft:velocity:publish
           :minecraft:velocity:module:command:publish
+          :minecraft:velocity:module:sendable:publish
           :minecraft:velocity:bundle:publish
           -PpaperMc=${{ matrix.mc }}
           -PpaperApi=${{ matrix.paperApi }}

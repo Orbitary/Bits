@@ -54,6 +54,7 @@ include("minecraft:paper:bundle")
 
 include("minecraft:velocity")
 include("minecraft:velocity:module:command")
+include("minecraft:velocity:module:sendable")
 include("minecraft:velocity:bundle")
 
 

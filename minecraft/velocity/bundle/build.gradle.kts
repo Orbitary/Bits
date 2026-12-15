@@ -8,4 +8,5 @@
 dependencies {
     api(project(":minecraft:velocity"))
     api(project(":minecraft:velocity:module:command"))
+    api(project(":minecraft:velocity:module:sendable"))
 }
