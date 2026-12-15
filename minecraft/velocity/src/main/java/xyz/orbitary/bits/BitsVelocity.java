@@ -68,7 +68,7 @@ public class BitsVelocity extends BitsMinecraft {
     @Override
     public void startup() {
         super.startup();
-        ReflectionUtils.Instance.tryCreate(Metrics.class, plugin, server, Logger.get(), dataDir, BSTATS_ID);
+        ReflectionUtils.Instance.tryCreate(Metrics.class, plugin, server, Logger.get().slf4j(), dataDir, BSTATS_ID);
     }
 
 

@@ -347,6 +347,22 @@ public final class ReflectionUtils {
                 CONSTRUCTOR_CACHE.put(key, ctor);
                 return ctor;
             } catch (NoSuchMethodException e) {
+                for (var ctor : clazz.getDeclaredConstructors()) {
+                    if (ctor.getParameterCount() != parameterTypes.length) continue;
+                    var paramTypes = ctor.getParameterTypes();
+                    var matches = true;
+                    for (int i = 0; i < paramTypes.length; i++) {
+                        if (!paramTypes[i].isAssignableFrom(parameterTypes[i])) {
+                            matches = false;
+                            break;
+                        }
+                    }
+                    if (matches) {
+                        ctor.setAccessible(true);
+                        CONSTRUCTOR_CACHE.put(key, ctor);
+                        return (Constructor<T>) ctor;
+                    }
+                }
                 throw new ReflectionException("Constructor not found: " + clazz.getName() + " with params: " + Arrays.toString(parameterTypes), e);
             }
         }
