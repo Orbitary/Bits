@@ -32,7 +32,6 @@ def parse_args():
     parser.add_argument("--nexus-base", default="https://repo.bitsquidd.xyz/repository/bit/")
     parser.add_argument("--changelog", default=os.environ.get("MODRINTH_CHANGELOG", ""))
     parser.add_argument("--sync-project", action="store_true", help="Also sync summary, body, categories, links and license from this repo")
-    parser.add_argument("--dry-run", action="store_true")
     return parser.parse_args()
 
 
@@ -182,18 +181,13 @@ def main():
         raise SystemExit(f"Unknown platform(s): {', '.join(unknown)}")
 
     token = os.environ.get("MODRINTH_TOKEN", "")
-    if not args.dry_run and not token:
+    if not token:
         print("error: MODRINTH_TOKEN is not set. Add it as a GitHub Actions secret on this repository.", file=sys.stderr)
         return 2
 
-    if args.dry_run and args.sync_project:
-        print(f"dry-run project sync: would PATCH summary, body (README.md with version {version}), categories {CATEGORIES}, source/issues links, license {LICENSE_ID}")
-
-    existing = set()
-    if not args.dry_run:
-        existing = existing_versions(args.project_id, token)
-        if args.sync_project:
-            sync_project(args.project_id, token, version)
+    existing = existing_versions(args.project_id, token)
+    if args.sync_project:
+        sync_project(args.project_id, token, version)
 
     failures = 0
     for mc in mc_versions:
@@ -204,9 +198,6 @@ def main():
             label = f"{platform} {mc} ({version_number})"
             if version_number in existing:
                 print(f"skip {label}: already on Modrinth")
-                continue
-            if args.dry_run:
-                print(f"dry-run {label}: would download {url} and upload as version {version_number}")
                 continue
             try:
                 jar_bytes = download(url)
@@ -238,10 +229,7 @@ def main():
                 failures += 1
                 print(f"FAIL {label}: HTTP {status}: {body.decode('utf-8', 'replace')[:500]}")
 
-    if args.dry_run:
-        print(f"dry-run featured sync: would feature {version}-{latest_mc(mc_versions)}-<platform> for {platforms} and unfeature all others")
-    else:
-        sync_featured(args.project_id, token, version, platforms, mc_versions)
+    sync_featured(args.project_id, token, version, platforms, mc_versions)
 
     if failures:
         print(f"{failures} upload(s) failed")
