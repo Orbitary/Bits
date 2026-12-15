@@ -12,6 +12,11 @@ plugins {
     alias(fabricLibs.plugins.fabric.loom)
 }
 
+val fabricMc = providers.gradleProperty("fabricMc").orNull ?: "26.3"
+val fabricMcVersion = providers.gradleProperty("fabricMcVersion").orNull ?: fabricMc
+val fabricApi = providers.gradleProperty("fabricApi").orNull
+version = "${rootProject.version}-$fabricMc"
+
 loom {
     splitEnvironmentSourceSets()
 
@@ -36,7 +41,20 @@ val transitiveInclude: Configuration by configurations.creating {
 }
 
 providedApi(fabricLibs.fabric.loader)
-providedApi(fabricLibs.fabric.api)
+if (fabricApi == null) {
+    providedApi(fabricLibs.fabric.api)
+}
+
+for (sourceSetName in listOf("main", "client")) {
+    val verJava = file("release/$fabricMc/src/$sourceSetName/java")
+    if (verJava.exists()) {
+        sourceSets[sourceSetName].java.srcDir(verJava)
+    }
+    val verResources = file("release/$fabricMc/src/$sourceSetName/resources")
+    if (verResources.exists()) {
+        sourceSets[sourceSetName].resources.srcDir(verResources)
+    }
+}
 
 repositories {
     maven { url = uri("https://maven.fabricmc.net/") }
@@ -45,15 +63,19 @@ repositories {
 dependencies {
     group = "xyz.orbitary.bits.fabric"
 
-    minecraft("com.mojang:minecraft:26.3")
+    minecraft("com.mojang:minecraft:$fabricMcVersion")
+
+    if (fabricApi != null) {
+        compileOnly("net.fabricmc.fabric-api:fabric-api:$fabricApi")
+    }
 
     api(project(":minecraft"))
     api(project(":minecraft:module:command"))
     transitiveInclude(project(":minecraft"))
     transitiveInclude(project(":minecraft:module:command"))
 
-    api("net.kyori:adventure-platform-fabric:7.2.0")
-    api("me.lucko:fabric-permissions-api:0.7.0")
+    api("net.kyori:adventure-platform-fabric:7.3.0")
+    api("me.lucko:fabric-permissions-api:0.7.2")
 
     testImplementation(platform(rootProject.libs.junit.bom))
     testImplementation(rootProject.libs.junit.jupiter)
@@ -71,9 +93,11 @@ tasks {
 
     processResources {
         filteringCharset = "UTF-8"
+        inputs.property("version", project.version)
+        inputs.property("minecraftVersion", fabricMc)
 
         filesMatching("fabric.mod.json") {
-            expand("version" to project.version)
+            expand("version" to project.version, "minecraftVersion" to fabricMc)
         }
     }
 }
