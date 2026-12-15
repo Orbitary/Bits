@@ -71,8 +71,11 @@ dependencies {
 
     api(project(":minecraft"))
     api(project(":minecraft:module:command"))
+    api(project(":minecraft:fabric:module:sendable"))
     transitiveInclude(project(":minecraft"))
     transitiveInclude(project(":minecraft:module:command"))
+    transitiveInclude(project(":minecraft:module:sendable"))
+    transitiveInclude(project(":minecraft:fabric:module:sendable"))
 
     api("net.kyori:adventure-platform-fabric:7.3.0")
     api("me.lucko:fabric-permissions-api:0.7.2")

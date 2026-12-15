@@ -59,6 +59,7 @@ include("minecraft:velocity:bundle")
 
 
 include("minecraft:fabric")
+include("minecraft:fabric:module:sendable")
 
 
 
