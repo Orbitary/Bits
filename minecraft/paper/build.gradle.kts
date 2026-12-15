@@ -5,6 +5,7 @@
  * Copyright (c) 2023-2026 ImBit
  */
 
+import org.gradle.api.tasks.SourceSetContainer
 import xyz.bitsquidd.util.shade
 
 /*
@@ -19,10 +20,13 @@ plugins {
 }
 
 val paperweightPlugin = paperLibs.plugins.paperweight.userdev.get().pluginId
-val paperApiVersion = paperLibs.versions.paper.api.get()
+val paperMc = providers.gradleProperty("paperMc").orNull ?: "26.3"
+val paperApiVersion = providers.gradleProperty("paperApi").orNull
+    ?: paperLibs.versions.paper.api.get()
 
 allprojects {
     group = "xyz.orbitary.bits.paper"
+    version = "${rootProject.version}-$paperMc"
 
     plugins.apply(paperweightPlugin)
 
@@ -40,7 +44,16 @@ allprojects {
     }
 
     dependencies {
-        paperweight.paperDevBundle(rootProject.paperLibs.versions.paper.api.get())
+        paperweight.paperDevBundle(paperApiVersion)
+    }
+
+    val verJava = file("release/$paperMc/src/main/java")
+    if (verJava.exists()) {
+        extensions.getByType<SourceSetContainer>().getByName("main").java.srcDir(verJava)
+    }
+    val verResources = file("release/$paperMc/src/main/resources")
+    if (verResources.exists()) {
+        extensions.getByType<SourceSetContainer>().getByName("main").resources.srcDir(verResources)
     }
 }
 

@@ -7,9 +7,103 @@ on:
   workflow_dispatch:
 
 jobs:
+  verify-variants:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mc: "26.1"
+            paperApi: "26.1.2.build.+"
+            fabricMcVersion: "26.1.2"
+            fabricApi: "0.155.5+26.1.2"
+          - mc: "26.2"
+            paperApi: "26.2.build.+"
+            fabricMcVersion: "26.2"
+            fabricApi: "0.161.2+26.2"
+          - mc: "26.4"
+            paperApi: "26.4.build.+"
+            fabricMcVersion: "26.4"
+            fabricApi: "0.169.4+26.4"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: gradle
+      - run: chmod +x gradlew
+      - name: Compile Paper, Fabric and Velocity against ${{ matrix.mc }}
+        run: >-
+          ./gradlew
+          :minecraft:paper:compileJava
+          :minecraft:paper:module:command:compileJava
+          :minecraft:paper:module:sendable:compileJava
+          :minecraft:paper:module:effect:compileJava
+          :minecraft:fabric:compileJava
+          :minecraft:fabric:compileClientJava
+          :minecraft:velocity:compileJava
+          :minecraft:velocity:module:command:compileJava
+          -PpaperMc=${{ matrix.mc }}
+          -PpaperApi=${{ matrix.paperApi }}
+          -PfabricMc=${{ matrix.mc }}
+          -PfabricMcVersion=${{ matrix.fabricMcVersion }}
+          -PfabricApi=${{ matrix.fabricApi }}
+          -PvelocityMc=${{ matrix.mc }}
+
   release:
+    needs: verify-variants
     uses: Orbitary/Convention/.github/workflows/publish.yml@main
     with:
       modules: "api,minecraft/fabric,minecraft/paper/bundle,minecraft/velocity/bundle"
       gradleGroup: "xyz.orbitary.bits"
     secrets: inherit
+
+  publish-variants:
+    needs: release
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mc: "26.1"
+            paperApi: "26.1.2.build.+"
+            fabricMcVersion: "26.1.2"
+            fabricApi: "0.155.5+26.1.2"
+          - mc: "26.2"
+            paperApi: "26.2.build.+"
+            fabricMcVersion: "26.2"
+            fabricApi: "0.161.2+26.2"
+          - mc: "26.4"
+            paperApi: "26.4.build.+"
+            fabricMcVersion: "26.4"
+            fabricApi: "0.169.4+26.4"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: gradle
+      - run: chmod +x gradlew
+      - name: Publish ${{ matrix.mc }} sets
+        run: >-
+          ./gradlew
+          :minecraft:paper:publish
+          :minecraft:paper:module:command:publish
+          :minecraft:paper:module:sendable:publish
+          :minecraft:paper:module:effect:publish
+          :minecraft:paper:bundle:publish
+          :minecraft:fabric:publish
+          :minecraft:velocity:publish
+          :minecraft:velocity:module:command:publish
+          :minecraft:velocity:bundle:publish
+          -PpaperMc=${{ matrix.mc }}
+          -PpaperApi=${{ matrix.paperApi }}
+          -PfabricMc=${{ matrix.mc }}
+          -PfabricMcVersion=${{ matrix.fabricMcVersion }}
+          -PfabricApi=${{ matrix.fabricApi }}
+          -PvelocityMc=${{ matrix.mc }}
+        env:
+          BITS_REPO_USERNAME: ${{ secrets.BITS_REPO_USERNAME }}
+          BITS_REPO_PASSWORD: ${{ secrets.BITS_REPO_PASSWORD }}
