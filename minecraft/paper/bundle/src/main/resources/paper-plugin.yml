@@ -1,0 +1,8 @@
+name: Bits
+version: '${version}'
+main: xyz.orbitary.bits.paper.BitsPaperPlugin
+api-version: '${apiVersion}'
+authors:
+  - Orbitary
+website: https://github.com/Orbitary/
+description: Multi-platform utility library for Paper plugins.

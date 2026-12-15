@@ -1,0 +1,9 @@
+{
+  "id": "bits",
+  "name": "Bits",
+  "version": "${version}",
+  "main": "xyz.orbitary.bits.velocity.BitsVelocityPlugin",
+  "description": "Multi-platform utility library for Velocity proxies.",
+  "authors": ["Orbitary"],
+  "url": "https://github.com/Orbitary/"
+}
