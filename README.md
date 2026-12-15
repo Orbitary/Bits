@@ -14,30 +14,24 @@
 
 * * *
 
-# ✨ Introduction
-
 **Bits** is a multi-platform utility library designed to streamline Minecraft plugin and mod development, as well as Discord bot development.
 
-- Built for **Paper**, **Velocity**, and **Fabric** (client & server).
+### Supported platforms
+Minecraft 26.1 - 26.4
+- **Paper** (including Folia)
+- **Fabric** (client & server)
+- **Velocity**
+
+
+### Features
 - Annotation-based [Brigadier](https://github.com/Mojang/brigadier) **Command API**.
-- **Sendable lifecycle builders** — Actionbars, Sidebars, Waypoints, and more.
-- **Automatic text formatting** and common plugin utilities.
-- Color, Sound, Location, Item, Math, and Permission APIs included.
+- **Sendable lifecycle builders**: actionbars, sidebars, bossbars, titles, tablists and waypoints.
+- **Automatic text formatting**: and common plugin utilities.
+- **Useful utilities**: Color, Sound, Location, Item, Math, Permission, cooldown and effect APIs.
 
 > [!NOTE]
 > This project is in active development — expect regular changes and additions!
 
-## 🛠️ Build info
-
-#### Modules
-
-- **api** — Core interfaces and abstractions
-- **paper** — Paper platform implementation
-    - **paper:sendable** — Actionbars, Sidebars, Waypoints
-    - **paper:command** — Brigadier command framework
-- **velocity** — Velocity platform implementation
-    - **velocity:command** — Brigadier command framework
-- **fabric** — Fabric platform implementation (client + server)
 
 ## 💻 API
 
@@ -78,18 +72,18 @@ repositories {
 
 dependencies {
     // Core API (required)
-    implementation 'xyz.orbitary.bits:api:0.2.0'
+    compileOnly 'xyz.orbitary.bits:api:0.2.0'
 
     // Platform implementations
-    implementation 'xyz.orbitary.bits.paper:paper:0.2.0-26.3'
-    implementation 'xyz.orbitary.bits.velocity:velocity:0.2.0-26.3'
-    implementation 'xyz.orbitary.bits.fabric:fabric:0.2.0-26.3'
+    compileOnly 'xyz.orbitary.bits.paper:paper:0.2.0-26.3'
+    compileOnly 'xyz.orbitary.bits.velocity:velocity:0.2.0-26.3'
+    compileOnly 'xyz.orbitary.bits.fabric:fabric:0.2.0-26.3'
 
     // Optional: Platform-specific modules
-    implementation 'xyz.orbitary.bits.paper:sendable:0.2.0-26.3'
-    implementation 'xyz.orbitary.bits.velocity:sendable:0.2.0-26.3'
-    implementation 'xyz.orbitary.bits.paper:command:0.2.0-26.3'
-    implementation 'xyz.orbitary.bits.velocity:command:0.2.0-26.3'
+    compileOnly 'xyz.orbitary.bits.paper:sendable:0.2.0-26.3'
+    compileOnly 'xyz.orbitary.bits.velocity:sendable:0.2.0-26.3'
+    compileOnly 'xyz.orbitary.bits.paper:command:0.2.0-26.3'
+    compileOnly 'xyz.orbitary.bits.velocity:command:0.2.0-26.3'
 }
 ```
 
@@ -113,6 +107,7 @@ dependencies {
     <groupId>xyz.orbitary.bits</groupId>
     <artifactId>api</artifactId>
     <version>0.2.1</version>
+    <scope>provided</scope>
 </dependency>
 
 <!-- Platform implementations -->
@@ -121,16 +116,19 @@ dependencies {
     <groupId>xyz.orbitary.bits.paper</groupId>
     <artifactId>paper</artifactId>
     <version>0.2.0-26.3</version>
+    <scope>provided</scope>
 </dependency>
 <dependency>
     <groupId>xyz.orbitary.bits.velocity</groupId>
     <artifactId>velocity</artifactId>
     <version>0.2.0-26.3</version>
+    <scope>provided</scope>
 </dependency>
 <dependency>
     <groupId>xyz.orbitary.bits.fabric</groupId>
     <artifactId>fabric</artifactId>
     <version>0.2.0-26.3</version>
+    <scope>provided</scope>
 </dependency>
 </dependencies>
 ```

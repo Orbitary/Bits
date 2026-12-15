@@ -12,10 +12,10 @@ API_BASE = "https://api.modrinth.com/v2"
 USER_AGENT = "Orbitary/Bits-ModrinthUpload (https://github.com/Orbitary/Bits)"
 PLATFORMS = {
     "fabric": ("xyz.orbitary.bits.fabric", "fabric", ["fabric"], [("P7dR8mSH", "required")]),
-    "paper": ("xyz.orbitary.bits.paper", "paper", ["paper"], []),
-    "velocity": ("xyz.orbitary.bits.velocity", "velocity", ["velocity"], []),
+    "paper": ("xyz.orbitary.bits.paper", "bundle", ["paper"], []),
+    "velocity": ("xyz.orbitary.bits.velocity", "bundle", ["velocity"], []),
 }
-SUMMARY = "Build Paper plugins, Velocity proxies and Fabric mods faster — annotation-based Brigadier commands, sendable UI builders, and everyday gameplay APIs in a single library."
+SUMMARY = "A multi-platform Minecraft utility library, providing a consistent API for building Paper, Velocity and Fabric projects."
 CATEGORIES = ["library", "utility"]
 SOURCE_URL = "https://github.com/Orbitary/Bits"
 ISSUES_URL = "https://github.com/Orbitary/Bits/issues"
@@ -112,7 +112,7 @@ def sync_project(project_id, token, version):
         "issues_url": ISSUES_URL,
         "license_id": LICENSE_ID,
     }
-    body_path = Path(__file__).resolve().parent.parent / "modrinth" / "body.md"
+    body_path = Path(__file__).resolve().parent.parent / "README.md"
     if body_path.exists():
         payload["body"] = body_path.read_text(encoding="utf-8").replace("0.2.0", version)
     else:
@@ -151,7 +151,7 @@ def main():
         return 2
 
     if args.dry_run and args.sync_project:
-        print(f"dry-run project sync: would PATCH summary, body (modrinth/body.md with version {version}), categories {CATEGORIES}, source/issues links, license {LICENSE_ID}")
+        print(f"dry-run project sync: would PATCH summary, body (README.md with version {version}), categories {CATEGORIES}, source/issues links, license {LICENSE_ID}")
 
     existing = set()
     if not args.dry_run:
