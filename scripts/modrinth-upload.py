@@ -19,6 +19,7 @@ SUMMARY = "A multi-platform Minecraft utility library, providing a consistent AP
 CATEGORIES = ["library", "utility"]
 SOURCE_URL = "https://github.com/Orbitary/Bits"
 ISSUES_URL = "https://github.com/Orbitary/Bits/issues"
+WIKI_URL = "https://github.com/Orbitary/Bits/"
 LICENSE_ID = "LGPL-3.0-or-later"
 
 
@@ -110,11 +111,19 @@ def sync_project(project_id, token, version):
         "categories": CATEGORIES,
         "source_url": SOURCE_URL,
         "issues_url": ISSUES_URL,
+        "wiki_url": WIKI_URL,
         "license_id": LICENSE_ID,
     }
     body_path = Path(__file__).resolve().parent.parent / "README.md"
     if body_path.exists():
-        payload["body"] = body_path.read_text(encoding="utf-8").replace("0.2.0", version)
+        body = body_path.read_text(encoding="utf-8").replace("0.2.0", version)
+        if body.startswith("<div"):
+            end = body.find("</div>")
+            if end != -1:
+                body = body[end + len("</div>"):].lstrip()
+                if body.startswith("* * *"):
+                    body = body.split("\n", 1)[1].lstrip() if "\n" in body else body
+        payload["body"] = body
     else:
         print(f"WARN project sync: {body_path} not found, keeping existing body")
     if project_type == "mod":
@@ -134,6 +143,33 @@ def sync_project(project_id, token, version):
         print(f"ok   project sync ({project_type}): summary, body, categories, links, license updated")
     else:
         print(f"WARN project sync failed (HTTP {status}): {body.decode('utf-8', 'replace')[:500]}")
+
+
+def latest_mc(mc_versions):
+    return max(mc_versions, key=lambda v: tuple(int(p) for p in v.split(".")))
+
+
+def sync_featured(project_id, token, version, platforms, mc_versions):
+    status, body = request("GET", f"{API_BASE}/project/{project_id}/version", token)
+    if status != 200:
+        print(f"WARN featured sync skipped: listing versions failed (HTTP {status})")
+        return
+    desired = {f"{version}-{latest_mc(mc_versions)}-{platform}" for platform in platforms}
+    for v in json.loads(body):
+        want = v.get("version_number") in desired
+        if bool(v.get("featured")) != want:
+            patch_status, patch_body = request(
+                "PATCH",
+                f"{API_BASE}/version/{v.get('id')}",
+                token,
+                json.dumps({"featured": want}).encode(),
+                {"Content-Type": "application/json"},
+            )
+            label = f"{'feature' if want else 'unfeature'} {v.get('version_number')}"
+            if patch_status in (200, 204):
+                print(f"ok   featured sync: {label}")
+            else:
+                print(f"WARN featured sync: {label} failed (HTTP {patch_status}): {patch_body.decode('utf-8', 'replace')[:500]}")
 
 
 def main():
@@ -201,6 +237,11 @@ def main():
             else:
                 failures += 1
                 print(f"FAIL {label}: HTTP {status}: {body.decode('utf-8', 'replace')[:500]}")
+
+    if args.dry_run:
+        print(f"dry-run featured sync: would feature {version}-{latest_mc(mc_versions)}-<platform> for {platforms} and unfeature all others")
+    else:
+        sync_featured(args.project_id, token, version, platforms, mc_versions)
 
     if failures:
         print(f"{failures} upload(s) failed")
