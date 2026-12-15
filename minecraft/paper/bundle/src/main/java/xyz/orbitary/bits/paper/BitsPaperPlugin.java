@@ -7,8 +7,6 @@
 
 package xyz.orbitary.bits.paper;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -28,11 +26,7 @@ public class BitsPaperPlugin extends JavaPlugin implements Listener {
         bits.initialise();
         getServer().getPluginManager().registerEvents(this, this);
 
-        var configFile = getDataFolder().toPath().resolve("config.yml");
-        UpdateChecker.writeDefaultConfig(configFile);
-        if (UpdateChecker.isEnabled(configFile)) {
-            UpdateChecker.startDailyChecks("paper", getPluginMeta().getVersion(), message -> getLogger().warning(message));
-        }
+        UpdateChecker.startDailyChecks(getDataFolder().toPath().resolve("config.yml"), "paper", getPluginMeta().getVersion());
     }
 
     @Override
@@ -48,8 +42,10 @@ public class BitsPaperPlugin extends JavaPlugin implements Listener {
     public void onPlayerJoin(PlayerJoinEvent event) {
         var player = event.getPlayer();
         if (!player.hasPermission("bits.admin")) return;
-        if (!UpdateChecker.isUpdateAvailable(getPluginMeta().getVersion())) return;
 
-        player.sendMessage(Component.text("Bits update available: " + UpdateChecker.getLatestBaseVersion() + " (you have " + getPluginMeta().getVersion() + "). Download: " + UpdateChecker.PROJECT_URL, NamedTextColor.YELLOW));
+        var message = UpdateChecker.getMessage(getPluginMeta().getVersion());
+        if (message == null) return;
+
+        player.sendMessage(message);
     }
 }

@@ -15,12 +15,9 @@ import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.event.proxy.ProxyShutdownEvent;
 import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.ProxyServer;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.jetbrains.annotations.Nullable;
 
 import xyz.orbitary.bits.BitsVelocity;
-import xyz.orbitary.bits.log.Logger;
 import xyz.orbitary.bits.util.UpdateChecker;
 
 import java.nio.file.Path;
@@ -45,20 +42,18 @@ public class BitsVelocityPlugin {
         bits.startup();
         bits.initialise();
 
-        var configFile = dataDirectory.resolve("config.yml");
-        UpdateChecker.writeDefaultConfig(configFile);
-        if (UpdateChecker.isEnabled(configFile)) {
-            UpdateChecker.startDailyChecks("velocity", currentVersion(), message -> Logger.warn(message));
-        }
+        UpdateChecker.startDailyChecks(dataDirectory.resolve("config.yml"), "velocity", currentVersion());
     }
 
     @Subscribe
     public void onPostLogin(PostLoginEvent event) {
         var player = event.getPlayer();
         if (!player.hasPermission("bits.admin")) return;
-        if (!UpdateChecker.isUpdateAvailable(currentVersion())) return;
 
-        player.sendMessage(Component.text("Bits update available: " + UpdateChecker.getLatestBaseVersion() + " (you have " + currentVersion() + "). Download: " + UpdateChecker.PROJECT_URL, NamedTextColor.YELLOW));
+        var message = UpdateChecker.getMessage(currentVersion());
+        if (message == null) return;
+
+        player.sendMessage(message);
     }
 
     @Subscribe

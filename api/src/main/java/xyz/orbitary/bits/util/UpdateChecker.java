@@ -9,7 +9,12 @@ package xyz.orbitary.bits.util;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.jetbrains.annotations.Nullable;
+
+import xyz.orbitary.bits.config.loader.ConfigLoader;
+import xyz.orbitary.bits.log.Logger;
 
 import java.net.URI;
 import java.net.URLEncoder;
@@ -24,7 +29,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
 
 
 public final class UpdateChecker {
@@ -42,70 +46,64 @@ public final class UpdateChecker {
 
     private UpdateChecker() {}
 
-    public static void checkAsync(String loader, String currentVersion, Consumer<String> onOutdated) {
+    public static void checkAsync(String loader, String currentVersion) {
         if (disabledByProperty() || currentVersion.isBlank()) return;
-        CompletableFuture.runAsync(() -> runCheck(loader, currentVersion, onOutdated));
+        CompletableFuture.runAsync(() -> runCheck(loader, currentVersion));
     }
 
-    public static void startDailyChecks(String loader, String currentVersion, Consumer<String> onOutdated) {
+    public static void startDailyChecks(String loader, String currentVersion) {
         if (disabledByProperty()) return;
-        checkAsync(loader, currentVersion, onOutdated);
-        SCHEDULER.scheduleWithFixedDelay(() -> runCheck(loader, currentVersion, onOutdated), 24, 24, TimeUnit.HOURS);
+        checkAsync(loader, currentVersion);
+        SCHEDULER.scheduleWithFixedDelay(() -> runCheck(loader, currentVersion), 24, 24, TimeUnit.HOURS);
     }
 
-    public static boolean isUpdateAvailable(String currentVersion) {
+    public static void startDailyChecks(Path configFile, String loader, String currentVersion) {
+        writeDefaultConfig(configFile);
+        if (isEnabled(configFile)) startDailyChecks(loader, currentVersion);
+    }
+
+    public static @Nullable Component getMessage(String currentVersion) {
+        var text = messageText(currentVersion);
+        return text == null ? null : Component.text(text, NamedTextColor.YELLOW);
+    }
+
+    private static @Nullable String messageText(String currentVersion) {
         var latest = latestBaseVersion;
-        return latest != null && !currentVersion.isBlank() && compareVersions(latest, baseVersion(currentVersion)) > 0;
+        if (latest == null || currentVersion.isBlank()) return null;
+        var current = baseVersion(currentVersion);
+        if (compareVersions(latest, current) <= 0) return null;
+        return "Bits " + latest + " is available (you have " + current + "). Download: " + PROJECT_URL;
     }
 
-    public static @Nullable String getLatestBaseVersion() {
-        return latestBaseVersion;
-    }
-
-    public static void writeDefaultConfig(Path configFile) {
+    static void writeDefaultConfig(Path configFile) {
         try {
             if (Files.isRegularFile(configFile)) return;
-            var parent = configFile.getParent();
-            if (parent != null) Files.createDirectories(parent);
-            Files.writeString(configFile, """
-              # Bits configuration
-              update-checker:
-                enabled: true
-              """);
+            var loader = ConfigLoader.yaml(configFile);
+            var config = loader.load();
+            config.set("update-checker.enabled", true);
+            loader.save(config);
         } catch (Exception ignored) {}
     }
 
-    public static boolean isEnabled(Path configFile) {
+    static boolean isEnabled(Path configFile) {
         try {
-            if (!Files.isRegularFile(configFile)) return true;
-            var inUpdateChecker = false;
-            for (var line : Files.readAllLines(configFile)) {
-                var trimmed = line.strip();
-                if (trimmed.isBlank() || trimmed.startsWith("#")) continue;
-                if (!line.startsWith(" ") && !line.startsWith("\t")) {
-                    inUpdateChecker = trimmed.equals("update-checker:");
-                } else if (inUpdateChecker && trimmed.startsWith("enabled:")) {
-                    var value = trimmed.substring("enabled:".length()).split("#")[0].trim();
-                    return !value.equalsIgnoreCase("false");
-                }
-            }
-        } catch (Exception ignored) {}
-        return true;
+            return ConfigLoader.yaml(configFile).load().getOrDefault("update-checker.enabled", Boolean.class, true);
+        } catch (Exception ignored) {
+            return true;
+        }
     }
 
     private static boolean disabledByProperty() {
         return Boolean.getBoolean("bits.updateChecker.disabled");
     }
 
-    private static void runCheck(String loader, String currentVersion, Consumer<String> onOutdated) {
+    private static void runCheck(String loader, String currentVersion) {
         var latest = fetchLatestBaseVersion(loader);
         if (latest == null) return;
         latestBaseVersion = latest;
 
-        var current = baseVersion(currentVersion);
-        if (compareVersions(latest, current) > 0) {
-            onOutdated.accept("Bits " + latest + " is available (you have " + current + "). Download: " + PROJECT_URL);
-        }
+        var message = messageText(currentVersion);
+        if (message != null) Logger.warn(message);
     }
 
     private static @Nullable String fetchLatestBaseVersion(String loader) {
@@ -159,7 +157,10 @@ public final class UpdateChecker {
         if (index >= parts.length) return 0;
         var value = parts[index].trim();
         var end = 0;
-        while (end < value.length() && Character.isDigit(value.charAt(end))) end++;
+        while (end < value.length() && Character.isDigit(value.charAt(end))) {
+            end++;
+        }
         return end == 0 ? 0 : Integer.parseInt(value.substring(0, end));
     }
+
 }

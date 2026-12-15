@@ -15,8 +15,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
@@ -45,11 +43,7 @@ public class ServerBitsFabric extends BitsFabric {
         bits.startup();
         bits.initialise();
 
-        var configFile = FabricLoader.getInstance().getConfigDir().resolve("bits.yml");
-        UpdateChecker.writeDefaultConfig(configFile);
-        if (UpdateChecker.isEnabled(configFile)) {
-            UpdateChecker.startDailyChecks("fabric", currentVersion(), Logger::warn);
-        }
+        UpdateChecker.startDailyChecks(FabricLoader.getInstance().getConfigDir().resolve("bits.yml"), "fabric", currentVersion());
 
         return bits;
     }
@@ -75,9 +69,11 @@ public class ServerBitsFabric extends BitsFabric {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             var player = handler.player;
             if (!Permissions.check(player, "bits.admin")) return;
-            if (!UpdateChecker.isUpdateAvailable(currentVersion())) return;
 
-            player.sendSystemMessage(Component.literal("Bits update available: " + UpdateChecker.getLatestBaseVersion() + " (you have " + currentVersion() + "). Download: " + UpdateChecker.PROJECT_URL).withStyle(ChatFormatting.YELLOW));
+            var message = UpdateChecker.getMessage(currentVersion());
+            if (message == null || adventure == null) return;
+
+            adventure.audience(player).sendMessage(message);
         });
     }
 
