@@ -9,12 +9,13 @@ package xyz.orbitary.bits.paper.module.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.server.MinecraftServer;
 
 import xyz.orbitary.bits.Bits;
+import xyz.orbitary.bits.BitsPaper;
 import xyz.orbitary.bits.lifecycle.manager.BitsModule;
 import xyz.orbitary.bits.log.Logger;
 import xyz.orbitary.bits.mc.module.command.BrigadierArguments;
@@ -68,12 +69,14 @@ public final class PaperCommandManager implements BitsModule {
           runnable -> Bits.get().runLaterAsync(runnable, 0)
         );
 
-        CommandDispatcher<CommandSourceStack> dispatcher = MinecraftServer.getServer().getCommands().getDispatcher();
         List<LiteralArgumentBuilder<CommandSourceStack>> roots = builder.build(definitions);
-        for (LiteralArgumentBuilder<CommandSourceStack> root : roots) {
-            dispatcher.getRoot().removeCommand(root.getLiteral());
-            dispatcher.register(root);
-        }
+        BitsPaper.get().plugin().getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
+            CommandDispatcher dispatcher = event.registrar().getDispatcher();
+            for (LiteralArgumentBuilder<CommandSourceStack> root : roots) {
+                dispatcher.getRoot().removeCommand(root.getLiteral());
+                dispatcher.register(root);
+            }
+        });
         Logger.success("Registered " + definitions.size() + " commands with Paper");
     }
 
