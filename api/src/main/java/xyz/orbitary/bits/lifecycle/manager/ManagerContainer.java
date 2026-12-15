@@ -81,6 +81,20 @@ public abstract class ManagerContainer<M extends CoreManager> implements CoreMan
           .findFirst();
     }
 
+    /**
+     * Retrieves a manager of the specified type, throws if not present.
+     *
+     * @param <T>          the specific type of manager
+     * @param managerClass the class object representing the manager type
+     *
+     * @return the manager
+     *
+     * @since 0.0.14
+     */
+    public final <T extends M> T requireManager(Class<T> managerClass) {
+        return getManager(managerClass).orElseThrow();
+    }
+
 
     @Override
     public void startup() {
