@@ -17,6 +17,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import xyz.orbitary.bits.mc.permission.Permission;
 import xyz.orbitary.bits.paper.format.CommonPaperFormatters;
+import xyz.orbitary.bits.paper.util.Folia;
 import xyz.orbitary.bits.paper.util.listener.Listeners;
 import xyz.orbitary.bits.paper.util.listener.PermanentListener;
 import xyz.orbitary.bits.paper.util.runnable.Runnables;
@@ -28,6 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 
 
 public class BitsPaper extends BitsMinecraft {
@@ -117,13 +119,21 @@ public class BitsPaper extends BitsMinecraft {
     }
 
     @Override
-    public final void runLater(Runnable runnable, long delayMs) {
-        Runnables.later(runnable, delayMs / 50); // Convert ms to ticks
+    public void runLater(Runnable runnable, long delayMs) {
+        if (Folia.isFolia()) {
+            Bukkit.getGlobalRegionScheduler().runDelayed(plugin, task -> runnable.run(), Math.max(1, delayMs / 50)); // Convert ms to ticks
+        } else {
+            Runnables.later(runnable, delayMs / 50); // Convert ms to ticks
+        }
     }
 
     @Override
-    public final void runLaterAsync(Runnable runnable, long delayMs) {
-        Runnables.buildLater(runnable, delayMs / 50).async().run(); // Convert ms to ticks
+    public void runLaterAsync(Runnable runnable, long delayMs) {
+        if (Folia.isFolia()) {
+            Bukkit.getAsyncScheduler().runDelayed(plugin, task -> runnable.run(), Math.max(0, delayMs), TimeUnit.MILLISECONDS);
+        } else {
+            Runnables.buildLater(runnable, delayMs / 50).async().run(); // Convert ms to ticks
+        }
     }
 
 }
