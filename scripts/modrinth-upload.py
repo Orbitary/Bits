@@ -92,7 +92,7 @@ def upload(project_id, token, data, jar_name, jar_bytes):
     body = b"".join(parts)
     return request(
         "POST",
-        f"{API_BASE}/project/{project_id}/version",
+        f"{API_BASE}/version",
         token,
         body,
         {"Content-Type": f"multipart/form-data; boundary={boundary}"},
@@ -110,7 +110,7 @@ def sync_project(project_id, token, version):
         "categories": CATEGORIES,
         "source_url": SOURCE_URL,
         "issues_url": ISSUES_URL,
-        "license": {"id": LICENSE_ID},
+        "license_id": LICENSE_ID,
     }
     body_path = Path(__file__).resolve().parent.parent / "modrinth" / "body.md"
     if body_path.exists():
@@ -130,7 +130,7 @@ def sync_project(project_id, token, version):
         json.dumps(payload).encode(),
         {"Content-Type": "application/json"},
     )
-    if status == 200:
+    if status in (200, 204):
         print(f"ok   project sync ({project_type}): summary, body, categories, links, license updated")
     else:
         print(f"WARN project sync failed (HTTP {status}): {body.decode('utf-8', 'replace')[:500]}")
