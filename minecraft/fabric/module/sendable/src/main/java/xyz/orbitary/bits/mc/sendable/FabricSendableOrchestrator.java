@@ -34,6 +34,10 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 
+/**
+ * Ticks sendables asynchronously every 50 ms. Sendable callbacks must not access live server state
+ * directly; schedule server operations on the server thread.
+ */
 public class FabricSendableOrchestrator extends SendableOrchestrator {
     private @Nullable ScheduledExecutorService ticker;
     private @Nullable MinecraftServer server;
