@@ -9,6 +9,8 @@ repositories {
     maven { url = uri("https://libraries.minecraft.net") }
 }
 
+base.archivesName.set("minecraft-command")
+
 dependencies {
     api(project(":api:module:command"))
     api(rootProject.libs.brigadier)
