@@ -13,6 +13,7 @@ plugins {
 
 val fabricMc = providers.gradleProperty("fabricMc").orNull ?: "26.4"
 val fabricMcVersion = providers.gradleProperty("fabricMcVersion").orNull ?: fabricMc
+val fabricApi = providers.gradleProperty("fabricApi").orNull
 group = "xyz.orbitary.bits.fabric"
 version = "${rootProject.version}-$fabricMc"
 
@@ -28,7 +29,11 @@ dependencies {
     minecraft("com.mojang:minecraft:$fabricMcVersion")
 
     providedApi(fabricLibs.fabric.loader)
-    providedApi(fabricLibs.fabric.api)
+    if (fabricApi == null) {
+        providedApi(fabricLibs.fabric.api)
+    } else {
+        compileOnly("net.fabricmc.fabric-api:fabric-api:$fabricApi")
+    }
 
     api("net.kyori:adventure-platform-fabric:7.3.0")
     api(project(":minecraft"))
