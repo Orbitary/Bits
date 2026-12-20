@@ -29,11 +29,8 @@ Minecraft 26.1 - 26.4
 - **Automatic text formatting**: and common plugin utilities.
 - **Useful utilities**: Color, Sound, Location, Item, Math, Permission, cooldown and effect APIs.
 
-> [!NOTE]
-> This project is in active development — expect regular changes and additions!
 
-
-## 💻 API
+## API
 
 <details open>
 <summary>Gradle (Kotlin)</summary>
