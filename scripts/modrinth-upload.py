@@ -205,7 +205,7 @@ def main():
                 failures += 1
                 print(f"FAIL {label}: download failed: {e}")
                 continue
-            changelog = f"Bits {version} for Minecraft {mc} ({platform}).\n\n" + (args.changelog or "See the GitHub release for full changelog.")
+            changelog = f"Bits {version} for Minecraft {mc} ({platform}).\n\n" + (args.changelog or f"[View full changelog on GitHub]({SOURCE_URL}/releases)")
             data = {
                 "name": f"Bits {version} ({platform} {mc})",
                 "version_number": version_number,
