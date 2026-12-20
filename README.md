@@ -45,18 +45,18 @@ repositories {
 
 dependencies {
     // Core API (required)
-    implementation("xyz.orbitary.bits:api:0.2.1")
+    implementation("xyz.orbitary.bits:api:0.2.2")
 
     // Platform implementations
-    implementation("xyz.orbitary.bits.paper:paper:0.2.1-26.3")
-    implementation("xyz.orbitary.bits.velocity:velocity:0.2.1-26.3")
-    implementation("xyz.orbitary.bits.fabric:fabric:0.2.1-26.3")
+    implementation("xyz.orbitary.bits.paper:paper:0.2.2-26.3")
+    implementation("xyz.orbitary.bits.velocity:velocity:0.2.2-26.3")
+    implementation("xyz.orbitary.bits.fabric:fabric:0.2.2-26.3")
 
     // Optional: Platform-specific modules
-    implementation("xyz.orbitary.bits.paper:sendable:0.2.1-26.3")
-    implementation("xyz.orbitary.bits.velocity:sendable:0.2.1-26.3")
-    implementation("xyz.orbitary.bits.paper:command:0.2.1-26.3")
-    implementation("xyz.orbitary.bits.velocity:command:0.2.1-26.3")
+    implementation("xyz.orbitary.bits.paper:sendable:0.2.2-26.3")
+    implementation("xyz.orbitary.bits.velocity:sendable:0.2.2-26.3")
+    implementation("xyz.orbitary.bits.paper:command:0.2.2-26.3")
+    implementation("xyz.orbitary.bits.velocity:command:0.2.2-26.3")
 }
 ```
 
@@ -106,7 +106,7 @@ dependencies {
 <dependency>
     <groupId>xyz.orbitary.bits</groupId>
     <artifactId>api</artifactId>
-    <version>0.2.1</version>
+    <version>0.2.2</version>
     <scope>provided</scope>
 </dependency>
 
