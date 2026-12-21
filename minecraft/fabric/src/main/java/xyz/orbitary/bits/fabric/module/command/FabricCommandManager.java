@@ -30,6 +30,10 @@ import java.util.function.Function;
  * <p>
  * The platform decides when a dispatcher is available: {@code onDispatcher} is given the callback that receives
  * each dispatcher, and registers it with the platform's command registration event.
+ * <p>
+ * Start the manager before the platform builds its commands. Since Minecraft 26.4 the server reads its commands from
+ * a copy made as soon as the registration event ends, so a dispatcher that receives the commands later never runs
+ * them. Starting the manager again has no effect.
  *
  * @param <S> the Fabric command source type
  *
@@ -43,6 +47,7 @@ public class FabricCommandManager<S> implements BitsModule {
     private final BiConsumer<S, Throwable> errorHandler;
     private final BiPredicate<S, String> hasPermission;
     private final Consumer<Consumer<CommandDispatcher<S>>> onDispatcher;
+    private boolean started;
 
     /**
      * @param customArguments adds argument types beyond the defaults, such as a mod's own types
@@ -89,6 +94,9 @@ public class FabricCommandManager<S> implements BitsModule {
 
     @Override
     public void startup() {
+        if (started) return;
+        started = true;
+
         BrigadierArguments<S> arguments = BrigadierArguments.withDefaults();
         customArguments.accept(arguments);
 
@@ -102,8 +110,10 @@ public class FabricCommandManager<S> implements BitsModule {
         );
         List<LiteralArgumentBuilder<S>> roots = builder.build(definitions);
 
-        onDispatcher.accept(dispatcher -> roots.forEach(dispatcher::register));
-        Logger.success("Registered " + definitions.size() + " commands with Fabric");
+        onDispatcher.accept(dispatcher -> {
+            roots.forEach(dispatcher::register);
+            Logger.success("Registered " + definitions.size() + " commands with Fabric");
+        });
     }
 
 }

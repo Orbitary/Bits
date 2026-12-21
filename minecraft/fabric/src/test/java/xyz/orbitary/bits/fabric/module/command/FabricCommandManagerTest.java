@@ -156,6 +156,17 @@ class FabricCommandManagerTest {
     }
 
     @Test
+    void startingTwiceHandsOverTheCallbackOnce() {
+        List<Consumer<CommandDispatcher<String>>> callbacks = new ArrayList<>();
+        FabricCommandManager<String> manager = manager(callbacks, FabricCommandManagerTest::shoutArgument);
+
+        manager.startup();
+        manager.startup();
+
+        assertEquals(1, callbacks.size());
+    }
+
+    @Test
     void registeredCommandsRunTheirMethods() throws CommandSyntaxException {
         List<Consumer<CommandDispatcher<String>>> callbacks = new ArrayList<>();
         manager(callbacks, FabricCommandManagerTest::shoutArgument).startup();
