@@ -32,6 +32,11 @@ public final class VelocityConditions {
         public boolean test(CommandSource source) {
             return source instanceof Player;
         }
+
+        @Override
+        public String failureMessage() {
+            return "Run this as a player.";
+        }
     }
 
     /**
@@ -43,6 +48,11 @@ public final class VelocityConditions {
         @Override
         public boolean test(CommandSource source) {
             return source instanceof ConsoleCommandSource;
+        }
+
+        @Override
+        public String failureMessage() {
+            return "Run this from the console.";
         }
     }
 

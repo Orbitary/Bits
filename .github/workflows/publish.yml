@@ -55,6 +55,16 @@ jobs:
           -PfabricMcVersion=${{ matrix.fabricMcVersion }}
           -PfabricApi=${{ matrix.fabricApi }}
           -PvelocityMc=${{ matrix.mc }}
+      - name: Test Paper, Fabric and Velocity against ${{ matrix.mc }}
+        run: >-
+          ./gradlew
+          test
+          -PpaperMc=${{ matrix.mc }}
+          -PpaperApi=${{ matrix.paperApi }}
+          -PfabricMc=${{ matrix.mc }}
+          -PfabricMcVersion=${{ matrix.fabricMcVersion }}
+          -PfabricApi=${{ matrix.fabricApi }}
+          -PvelocityMc=${{ matrix.mc }}
 
   release:
     needs: verify-variants

@@ -19,6 +19,7 @@ import xyz.orbitary.bits.log.BasicLogger;
 import xyz.orbitary.bits.log.Logger;
 import xyz.orbitary.bits.mc.module.command.BrigadierArgument;
 import xyz.orbitary.bits.mc.module.command.BrigadierArguments;
+import xyz.orbitary.bits.mc.module.command.CommandNodeAdapter;
 import xyz.orbitary.bits.mc.module.command.ConditionFailedException;
 import xyz.orbitary.bits.module.command.Command;
 import xyz.orbitary.bits.module.command.Condition;
@@ -29,9 +30,11 @@ import xyz.orbitary.bits.util.reflection.ReflectionUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FabricCommandManagerTest {
@@ -115,13 +118,18 @@ class FabricCommandManagerTest {
     }
 
     private static FabricCommandManager<String> manager(List<Consumer<CommandDispatcher<String>>> callbacks, Consumer<BrigadierArguments<String>> custom) {
+        return manager(callbacks, custom, CommandNodeAdapter.identity());
+    }
+
+    private static FabricCommandManager<String> manager(List<Consumer<CommandDispatcher<String>>> callbacks, Consumer<BrigadierArguments<String>> custom, CommandNodeAdapter<String> adapter) {
         return new FabricCommandManager<>(
           Source.class,
           context -> new Source(context.getSource()),
           custom,
           (source, error) -> errors.add(error),
           (source, node) -> true,
-          callbacks::add
+          callbacks::add,
+          adapter
         );
     }
 
@@ -164,6 +172,21 @@ class FabricCommandManagerTest {
         manager.startup();
 
         assertEquals(1, callbacks.size());
+    }
+
+    @Test
+    void argumentTypesGoThroughTheAdapterAndItsFailureStopsStartup() {
+        List<Consumer<CommandDispatcher<String>>> callbacks = new ArrayList<>();
+        FabricCommandManager<String> manager = manager(
+          callbacks,
+          FabricCommandManagerTest::shoutArgument,
+          new CommandNodeAdapter<>(type -> { throw new IllegalArgumentException("unmapped"); }, UnaryOperator.identity())
+        );
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class, manager::startup);
+
+        assertTrue(String.valueOf(error.getMessage()).matches("Cannot map argument '\\w+' of /\\w+( \\w+)?: unmapped"), error.getMessage());
+        assertTrue(callbacks.isEmpty());
     }
 
     @Test

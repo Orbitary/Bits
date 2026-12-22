@@ -318,6 +318,27 @@ class BrigadierCommandBehaviourTest {
         assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("num 5", SOURCE));
     }
 
+    public enum Speed { FAST, SLOW }
+
+    @SuppressWarnings("unused")
+    public static final class Pace {
+        @Command("pace")
+        public void pace(Speed speed) {
+            calls.add(speed.name());
+        }
+    }
+
+    @Test
+    void unknownEnumValueIsASyntaxErrorNotAnUnhandledException() throws CommandSyntaxException {
+        List<Throwable> errors = new ArrayList<>();
+        CommandDispatcher<Object> dispatcher = dispatcher(CommandScanner.scan(Pace.class), builder(errors));
+
+        assertEquals(0, dispatcher.execute("pace warp", SOURCE));
+        assertEquals(List.of(), calls);
+        assertInstanceOf(CommandSyntaxException.class, errors.getFirst());
+        assertEquals("Unknown Speed 'warp'", errors.getFirst().getMessage());
+    }
+
     private static BrigadierCommandBuilder<Object> builder(List<Throwable> errors) {
         return new BrigadierCommandBuilder<>(
           BrigadierArguments.withDefaults(),

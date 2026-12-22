@@ -15,6 +15,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import org.jetbrains.annotations.Nullable;
 
@@ -208,8 +209,13 @@ public final class BrigadierArguments<S> {
             }
 
             @Override
-            public Object read(CommandContext<S> context, String name) {
-                return Enum.valueOf(type, context.getArgument(name, String.class).toUpperCase(Locale.ROOT));
+            public Object read(CommandContext<S> context, String name) throws CommandSyntaxException {
+                String input = context.getArgument(name, String.class);
+                try {
+                    return Enum.valueOf(type, input.toUpperCase(Locale.ROOT));
+                } catch (IllegalArgumentException e) {
+                    throw BrigadierArgument.error("Unknown " + type.getSimpleName() + " '" + input + "'");
+                }
             }
 
             @Override

@@ -33,6 +33,11 @@ public final class PaperConditions {
         public boolean test(CommandSourceStack source) {
             return source.getBukkitSender() instanceof Player;
         }
+
+        @Override
+        public String failureMessage() {
+            return "Run this as a player.";
+        }
     }
 
     /**
@@ -44,6 +49,11 @@ public final class PaperConditions {
         @Override
         public boolean test(CommandSourceStack source) {
             return source.getBukkitSender() instanceof ConsoleCommandSender;
+        }
+
+        @Override
+        public String failureMessage() {
+            return "Run this from the console.";
         }
     }
 

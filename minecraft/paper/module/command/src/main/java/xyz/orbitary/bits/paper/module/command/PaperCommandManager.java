@@ -17,15 +17,13 @@ import net.minecraft.commands.CommandSourceStack;
 import xyz.orbitary.bits.Bits;
 import xyz.orbitary.bits.BitsPaper;
 import xyz.orbitary.bits.lifecycle.manager.BitsModule;
-import xyz.orbitary.bits.log.Logger;
 import xyz.orbitary.bits.mc.module.command.BrigadierArguments;
-import xyz.orbitary.bits.mc.module.command.CommandErrors;
 import xyz.orbitary.bits.mc.module.command.BrigadierCommandBuilder;
-import xyz.orbitary.bits.mc.module.command.VanillaArgumentTypes;
-import xyz.orbitary.bits.module.command.CommandDefinition;
+import xyz.orbitary.bits.mc.module.command.CommandErrors;
+import xyz.orbitary.bits.mc.module.command.CommandNodeAdapter;
+import xyz.orbitary.bits.mc.module.command.CommandRegistration;
 import xyz.orbitary.bits.module.command.CommandScanner;
 
-import java.util.List;
 import java.util.function.Consumer;
 
 
@@ -57,29 +55,28 @@ public final class PaperCommandManager implements BitsModule {
 
     @Override
     public void startup() {
-        BrigadierArguments<CommandSourceStack> arguments = BrigadierArguments.withDefaults();
-        PaperArguments.registerDefaults(arguments);
-        customArguments.accept(arguments);
-
-        List<CommandDefinition> definitions = CommandScanner.scanAll(PaperCommandContext.class::equals);
-        BrigadierCommandBuilder<CommandSourceStack> builder = new BrigadierCommandBuilder<>(
-          arguments,
-          context -> new PaperCommandContext(context.getSource()),
-          (source, error) -> source.getBukkitSender().sendMessage(Component.text(CommandErrors.message(error), NamedTextColor.RED)),
-          (source, node) -> source.getBukkitSender().hasPermission(node),
-          runnable -> Bits.get().runLaterAsync(runnable, 0),
-          VanillaArgumentTypes::serializable
-        );
-
-        List<LiteralArgumentBuilder<CommandSourceStack>> roots = builder.build(definitions);
-        BitsPaper.get().plugin().getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
-            CommandDispatcher dispatcher = event.registrar().getDispatcher();
-            for (LiteralArgumentBuilder<CommandSourceStack> root : roots) {
-                dispatcher.getRoot().removeCommand(root.getLiteral());
-                dispatcher.register(root);
-            }
-        });
-        Logger.success("Registered " + definitions.size() + " commands with Paper");
+        new CommandRegistration<CommandSourceStack>(
+          "Paper",
+          () -> CommandScanner.scanAll(PaperCommandContext.class::equals),
+          PaperArguments::registerDefaults,
+          arguments -> customArguments.accept(arguments),
+          arguments -> new BrigadierCommandBuilder<>(
+            arguments,
+            context -> new PaperCommandContext(context.getSource()),
+            (source, error) -> source.getBukkitSender().sendMessage(Component.text(CommandErrors.message(error), NamedTextColor.RED)),
+            (source, node) -> source.getBukkitSender().hasPermission(node),
+            runnable -> Bits.get().runLaterAsync(runnable, 0),
+            new CommandNodeAdapter<>(PaperCommandVersion.argumentType(), PaperCommandVersion.suggestions())
+          ),
+          (roots, onRegistered) -> BitsPaper.get().plugin().getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
+              CommandDispatcher dispatcher = event.registrar().getDispatcher();
+              for (LiteralArgumentBuilder<CommandSourceStack> root : roots) {
+                  dispatcher.getRoot().removeCommand(root.getLiteral());
+                  dispatcher.register(root);
+              }
+              onRegistered.run();
+          })
+        ).start();
     }
 
 }

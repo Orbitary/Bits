@@ -41,7 +41,6 @@ import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
-import java.util.function.UnaryOperator;
 
 
 /**
@@ -63,7 +62,7 @@ public final class BrigadierCommandBuilder<S> {
     private final BiConsumer<S, Throwable> errorHandler;
     private final BiPredicate<S, String> hasPermission;
     private final Executor async;
-    private final UnaryOperator<ArgumentType<?>> serializer;
+    private final CommandNodeAdapter<S> adapter;
 
     /**
      * @param arguments      the arguments that parse each parameter type
@@ -81,7 +80,7 @@ public final class BrigadierCommandBuilder<S> {
       BiPredicate<S, String> hasPermission,
       Executor async
     ) {
-        this(arguments, contextFactory, errorHandler, hasPermission, async, UnaryOperator.identity());
+        this(arguments, contextFactory, errorHandler, hasPermission, async, CommandNodeAdapter.identity());
     }
 
     /**
@@ -90,10 +89,9 @@ public final class BrigadierCommandBuilder<S> {
      * @param errorHandler   receives the source and the error of a command that did not run
      * @param hasPermission  returns true if the source holds a permission node
      * @param async          runs commands marked {@code @Async}
-     * @param serializer     turns each argument type into one the platform can serialize, such as
-     *                       {@link VanillaArgumentTypes#serializable}
+     * @param adapter        converts each argument type and suggestion provider into the form the platform accepts
      *
-     * @since 0.1.12
+     * @since 0.2.3
      */
     public BrigadierCommandBuilder(
       BrigadierArguments<S> arguments,
@@ -101,14 +99,14 @@ public final class BrigadierCommandBuilder<S> {
       BiConsumer<S, Throwable> errorHandler,
       BiPredicate<S, String> hasPermission,
       Executor async,
-      UnaryOperator<ArgumentType<?>> serializer
+      CommandNodeAdapter<S> adapter
     ) {
         this.arguments = arguments;
         this.contextFactory = contextFactory;
         this.errorHandler = errorHandler;
         this.hasPermission = hasPermission;
         this.async = async;
-        this.serializer = serializer;
+        this.adapter = adapter;
     }
 
     /**
@@ -132,24 +130,28 @@ public final class BrigadierCommandBuilder<S> {
             }
             node.commands.add(command);
         }
-        return literals(tree.children);
+        return literals(tree.children, "");
     }
 
     // Brigadier copies a builder when it is added with then(), so children are built before their parent is added.
-    private List<LiteralArgumentBuilder<S>> literals(Map<String, Node> children) {
+    private List<LiteralArgumentBuilder<S>> literals(Map<String, Node> children, String parent) {
         List<LiteralArgumentBuilder<S>> literals = new ArrayList<>();
         Set<String> names = new HashSet<>(children.keySet());
         children.forEach((name, node) -> {
-            literals.add(literal(name, node));
+            literals.add(literal(name, node, join(parent, name)));
             for (String alias : node.aliases) {
                 if (!names.add(alias)) throw new IllegalArgumentException("Command alias '" + alias + "' conflicts with another command or alias");
-                literals.add(literal(alias, node));
+                literals.add(literal(alias, node, join(parent, alias)));
             }
         });
         return literals;
     }
 
-    private LiteralArgumentBuilder<S> literal(String name, Node node) {
+    private static String join(String parent, String name) {
+        return parent.isEmpty() ? name : parent + " " + name;
+    }
+
+    private LiteralArgumentBuilder<S> literal(String name, Node node, String path) {
         LiteralArgumentBuilder<S> literal = LiteralArgumentBuilder.literal(name);
 
         List<Element<S>> groupElements = elements(node.parameters);
@@ -170,11 +172,11 @@ public final class BrigadierCommandBuilder<S> {
             var methodElements = elements(parameters);
             checkGreedy(methodElements, command.fullName());
             Command<S> execution = context -> run(command, parameters, context);
-            var methodTop = chain(methodElements, execution);
+            var methodTop = chain(methodElements, execution, command.fullName());
             if (methodTop != null) methodTops.add(methodTop);
             if (noneRequiredFrom(methodElements, 0)) tailExecution = execution;
         }
-        List<LiteralArgumentBuilder<S>> children = literals(node.children);
+        List<LiteralArgumentBuilder<S>> children = literals(node.children, path);
 
         if (groupElements.isEmpty()) {
             attach(literal, children, methodTops, tailExecution);
@@ -185,7 +187,7 @@ public final class BrigadierCommandBuilder<S> {
         // off its last argument.
         ArgumentBuilder<S, ?> top = null;
         for (int i = groupElements.size() - 1; i >= 0; i--) {
-            RequiredArgumentBuilder<S, ?> argument = argument(groupElements.get(i));
+            RequiredArgumentBuilder<S, ?> argument = argument(groupElements.get(i), path);
             if (i == groupElements.size() - 1) {
                 attach(argument, children, methodTops, tailExecution);
             } else {
@@ -204,10 +206,10 @@ public final class BrigadierCommandBuilder<S> {
     }
 
     // Builds the arguments of one command as a chain. Each argument runs the command when the rest are optional.
-    private @Nullable ArgumentBuilder<S, ?> chain(List<Element<S>> elements, @Nullable Command<S> execution) {
+    private @Nullable ArgumentBuilder<S, ?> chain(List<Element<S>> elements, @Nullable Command<S> execution, String command) {
         ArgumentBuilder<S, ?> top = null;
         for (int i = elements.size() - 1; i >= 0; i--) {
-            RequiredArgumentBuilder<S, ?> argument = argument(elements.get(i));
+            RequiredArgumentBuilder<S, ?> argument = argument(elements.get(i), command);
             if (execution != null && noneRequiredFrom(elements, i + 1)) argument.executes(execution);
             if (top != null) argument.then(top);
             top = argument;
@@ -258,10 +260,16 @@ public final class BrigadierCommandBuilder<S> {
         return columns.stream().map(List::copyOf).toList();
     }
 
-    private RequiredArgumentBuilder<S, ?> argument(Element<S> element) {
-        RequiredArgumentBuilder<S, ?> builder = RequiredArgumentBuilder.argument(element.name(), serializer.apply(element.argument().argumentType()));
+    private RequiredArgumentBuilder<S, ?> argument(Element<S> element, String command) {
+        ArgumentType<?> type;
+        try {
+            type = adapter.argumentType().apply(element.argument().argumentType());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Cannot map argument '" + element.name() + "' of /" + command + ": " + e.getMessage(), e);
+        }
+        RequiredArgumentBuilder<S, ?> builder = RequiredArgumentBuilder.argument(element.name(), type);
         SuggestionProvider<S> suggestions = suggestions(element);
-        if (suggestions != null) builder.suggests(suggestions);
+        if (suggestions != null) builder.suggests(adapter.suggestions().apply(suggestions));
         return builder;
     }
 

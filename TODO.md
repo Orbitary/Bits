@@ -1,1 +1,0 @@
-Generalise Command management between platforms.

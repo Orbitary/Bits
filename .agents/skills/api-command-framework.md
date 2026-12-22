@@ -148,6 +148,39 @@ See platform-specific requirement implementations for available options.
 | **Permissions**       | Built-in via annotations          | Manual implementation          |
 | **Async Support**     | `@Async` annotation               | Manual thread scheduling       |
 
+## Platform Adapter Seam
+
+Command definitions are shared. `BrigadierCommandBuilder<S>` (in `minecraft/module/command`) builds a Brigadier tree
+from `CommandDefinition`s, and `CommandRegistration<S>` runs the startup sequence and hands the roots to the platform.
+
+A platform whose server copies the finished tree and rejects plain Brigadier types supplies a
+`CommandNodeAdapter<S>`. It holds two conversions: `argumentType` for each `ArgumentType`, and `suggestions` for each
+`SuggestionProvider`. The builder applies both to every argument it creates. Platforms that accept plain Brigadier use
+`CommandNodeAdapter.identity()`.
+
+| Platform | Adapter source | Passed to |
+|----------|----------------|-----------|
+| Fabric | `minecraft/fabric/release/<v>/src/main/java/xyz/orbitary/bits/fabric/module/command/VersionedCommandNodes.java` (`adapter()`) | `ServerCommandArguments.adapter()` into `FabricCommandManager` |
+| Paper | `minecraft/paper/module/command/release/<v>/src/main/java/xyz/orbitary/bits/paper/module/command/PaperCommandVersion.java` (`argumentType()`, `suggestions()`) | `PaperCommandManager.startup()` |
+| Velocity | none | `CommandNodeAdapter.identity()` |
+
+Fabric 26.1 to 26.3 return `identity()`. Fabric 26.4 converts each Brigadier type to its Minecraft equivalent with the same
+bounds, and runs suggestions with the source of the asking player. The deprecated constructors without an adapter use
+identity and must not be used for new Fabric or Paper code, because 26.4 servers reject plain Brigadier types at startup.
+
+## Adding a Minecraft Version
+
+1. Fabric: copy the nearest `VersionedCommandNodes.java` into `minecraft/fabric/release/<v>/src/main/java/...`. Return
+   `identity()` if the server accepts plain Brigadier types, otherwise convert them as 26.4 does. Put version tests in
+   `release/<v>/src/test/java`. `build.gradle.kts` picks up the directory from `-PfabricMc`.
+2. Paper: copy the nearest `PaperCommandVersion.java` into `minecraft/paper/module/command/release/<v>/src/main/java/...`
+   and provide every factory that `PaperArguments` references (`biome()`, `textComponent()`, `particle()`). The
+   `allprojects` loop in `minecraft/paper/build.gradle.kts` picks up the directory from `-PpaperMc`.
+3. CI: add the variant with its `paperApi`, `fabricMcVersion` and `fabricApi` values to the `verify-variants` and
+   `publish-variants` matrices in `.github/workflows/publish.yml`. `publish-variants` must not run until every test
+   step in `verify-variants` passes.
+4. Verify locally: `./gradlew :minecraft:fabric:test :minecraft:fabric:module:sendable:test -PfabricMc=<v> -PfabricMcVersion=<mc> -PfabricApi=<api>`.
+
 ## Version Info
 
 `@since 0.0.10` - Core command framework

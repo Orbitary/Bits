@@ -13,6 +13,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import xyz.orbitary.bits.mc.module.command.BrigadierArgument;
 import xyz.orbitary.bits.mc.module.command.BrigadierArguments;
+import xyz.orbitary.bits.mc.module.command.CommandNodeAdapter;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -29,6 +30,15 @@ import java.util.List;
 public final class ServerCommandArguments {
 
     private ServerCommandArguments() {}
+
+    /**
+     * @return the adapter for server commands on the running Minecraft version, to pass to {@code FabricCommandManager}
+     *
+     * @since 0.2.3
+     */
+    public static CommandNodeAdapter<CommandSourceStack> adapter() {
+        return VersionedCommandNodes.adapter();
+    }
 
     public static void registerDefaults(BrigadierArguments<CommandSourceStack> arguments) {
         arguments.register(ServerPlayer.class, BrigadierArgument.words(

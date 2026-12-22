@@ -187,7 +187,7 @@ class VelocityCommandManagerTest {
         assertEquals(0, dispatch("secret").execute("secret", source(ConsoleCommandSource.class)));
         assertTrue(calls.isEmpty());
         assertEquals(1, messages.size());
-        assertEquals("You cannot use this command.", ((TextComponent) messages.getFirst()).content());
+        assertEquals("Run this as a player.", ((TextComponent) messages.getFirst()).content());
     }
 
     @Test

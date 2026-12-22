@@ -8,18 +8,15 @@
 package xyz.orbitary.bits.fabric.module.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import xyz.orbitary.bits.Bits;
 import xyz.orbitary.bits.lifecycle.manager.BitsModule;
-import xyz.orbitary.bits.log.Logger;
 import xyz.orbitary.bits.mc.module.command.BrigadierArguments;
 import xyz.orbitary.bits.mc.module.command.BrigadierCommandBuilder;
-import xyz.orbitary.bits.mc.module.command.VanillaArgumentTypes;
-import xyz.orbitary.bits.module.command.CommandDefinition;
+import xyz.orbitary.bits.mc.module.command.CommandNodeAdapter;
+import xyz.orbitary.bits.mc.module.command.CommandRegistration;
 import xyz.orbitary.bits.module.command.CommandScanner;
 
-import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
@@ -42,12 +39,7 @@ import java.util.function.Function;
  */
 public class FabricCommandManager<S> implements BitsModule {
 
-    private final Class<?> contextType;
-    private final Function<CommandContext<S>, ?> contextFactory;
-    private final Consumer<BrigadierArguments<S>> customArguments;
-    private final BiConsumer<S, Throwable> errorHandler;
-    private final BiPredicate<S, String> hasPermission;
-    private final Consumer<Consumer<CommandDispatcher<S>>> onDispatcher;
+    private final CommandRegistration<S> registration;
     private boolean started;
 
     /**
@@ -56,15 +48,38 @@ public class FabricCommandManager<S> implements BitsModule {
      * @param hasPermission   returns true if the source holds a permission node
      * @param onDispatcher    subscribes to the platform's command registration, passing each dispatcher to the callback
      *
+     * @deprecated since 0.2.3, use the constructor with a {@link CommandNodeAdapter}. Without one the commands keep plain
+     * Brigadier types, which Minecraft 26.4 servers reject at startup; pass {@link ServerCommandArguments#adapter()} there.
+     *
      * @since 0.1.6
      */
+    @Deprecated(since = "0.2.3")
     public FabricCommandManager(
       Consumer<BrigadierArguments<S>> customArguments,
       BiConsumer<S, Throwable> errorHandler,
       BiPredicate<S, String> hasPermission,
       Consumer<Consumer<CommandDispatcher<S>>> onDispatcher
     ) {
-        this(Void.class, ignored -> null, customArguments, errorHandler, hasPermission, onDispatcher);
+        this(Void.class, ignored -> null, customArguments, errorHandler, hasPermission, onDispatcher, CommandNodeAdapter.identity());
+    }
+
+    /**
+     * @param customArguments adds argument types beyond the defaults, such as a mod's own types
+     * @param errorHandler    sends an error to the source of a command that did not run
+     * @param hasPermission   returns true if the source holds a permission node
+     * @param onDispatcher    subscribes to the platform's command registration, passing each dispatcher to the callback
+     * @param adapter         converts the command nodes into the form the platform accepts
+     *
+     * @since 0.2.3
+     */
+    public FabricCommandManager(
+      Consumer<BrigadierArguments<S>> customArguments,
+      BiConsumer<S, Throwable> errorHandler,
+      BiPredicate<S, String> hasPermission,
+      Consumer<Consumer<CommandDispatcher<S>>> onDispatcher,
+      CommandNodeAdapter<S> adapter
+    ) {
+        this(Void.class, ignored -> null, customArguments, errorHandler, hasPermission, onDispatcher, adapter);
     }
 
     /**
@@ -75,8 +90,12 @@ public class FabricCommandManager<S> implements BitsModule {
      * @param hasPermission   returns true if the source holds a permission node
      * @param onDispatcher    subscribes to the platform's command registration, passing each dispatcher to the callback
      *
+     * @deprecated since 0.2.3, use the constructor with a {@link CommandNodeAdapter}. Without one the commands keep plain
+     * Brigadier types, which Minecraft 26.4 servers reject at startup; pass {@link ServerCommandArguments#adapter()} there.
+     *
      * @since 0.1.12
      */
+    @Deprecated(since = "0.2.3")
     public FabricCommandManager(
       Class<?> contextType,
       Function<CommandContext<S>, ?> contextFactory,
@@ -85,37 +104,54 @@ public class FabricCommandManager<S> implements BitsModule {
       BiPredicate<S, String> hasPermission,
       Consumer<Consumer<CommandDispatcher<S>>> onDispatcher
     ) {
-        this.contextType = contextType;
-        this.contextFactory = contextFactory;
-        this.customArguments = customArguments;
-        this.errorHandler = errorHandler;
-        this.hasPermission = hasPermission;
-        this.onDispatcher = onDispatcher;
+        this(contextType, contextFactory, customArguments, errorHandler, hasPermission, onDispatcher, CommandNodeAdapter.identity());
+    }
+
+    /**
+     * @param contextType     the type of the source object that command methods may declare as a parameter
+     * @param contextFactory  creates the source object injected into a command method from the executing command
+     * @param customArguments adds argument types beyond the defaults, such as a mod's own types
+     * @param errorHandler    sends an error to the source of a command that did not run
+     * @param hasPermission   returns true if the source holds a permission node
+     * @param onDispatcher    subscribes to the platform's command registration, passing each dispatcher to the callback
+     * @param adapter         converts the command nodes into the form the platform accepts
+     *
+     * @since 0.2.3
+     */
+    public FabricCommandManager(
+      Class<?> contextType,
+      Function<CommandContext<S>, ?> contextFactory,
+      Consumer<BrigadierArguments<S>> customArguments,
+      BiConsumer<S, Throwable> errorHandler,
+      BiPredicate<S, String> hasPermission,
+      Consumer<Consumer<CommandDispatcher<S>>> onDispatcher,
+      CommandNodeAdapter<S> adapter
+    ) {
+        this.registration = new CommandRegistration<>(
+          "Fabric",
+          () -> CommandScanner.scanAll(contextType::equals),
+          arguments -> {},
+          customArguments,
+          arguments -> new BrigadierCommandBuilder<>(
+            arguments,
+            contextFactory,
+            errorHandler,
+            hasPermission,
+            runnable -> Bits.get().runLaterAsync(runnable, 0),
+            adapter
+          ),
+          (roots, success) -> onDispatcher.accept(dispatcher -> {
+              roots.forEach(dispatcher::register);
+              success.run();
+          })
+        );
     }
 
     @Override
     public void startup() {
         if (started) return;
         started = true;
-
-        BrigadierArguments<S> arguments = BrigadierArguments.withDefaults();
-        customArguments.accept(arguments);
-
-        List<CommandDefinition> definitions = CommandScanner.scanAll(contextType::equals);
-        BrigadierCommandBuilder<S> builder = new BrigadierCommandBuilder<>(
-          arguments,
-          contextFactory,
-          errorHandler,
-          hasPermission,
-          runnable -> Bits.get().runLaterAsync(runnable, 0),
-          VanillaArgumentTypes::serializable
-        );
-        List<LiteralArgumentBuilder<S>> roots = builder.build(definitions);
-
-        onDispatcher.accept(dispatcher -> {
-            roots.forEach(dispatcher::register);
-            Logger.success("Registered " + definitions.size() + " commands with Fabric");
-        });
+        registration.start();
     }
 
 }

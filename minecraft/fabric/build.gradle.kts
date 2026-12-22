@@ -45,7 +45,7 @@ if (fabricApi == null) {
     providedApi(fabricLibs.fabric.api)
 }
 
-for (sourceSetName in listOf("main", "client")) {
+for (sourceSetName in listOf("main", "client", "test")) {
     val verJava = file("release/$fabricMc/src/$sourceSetName/java")
     if (verJava.exists()) {
         sourceSets[sourceSetName].java.srcDir(verJava)
