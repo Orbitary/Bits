@@ -41,6 +41,7 @@ import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 
 /**
@@ -62,6 +63,7 @@ public final class BrigadierCommandBuilder<S> {
     private final BiConsumer<S, Throwable> errorHandler;
     private final BiPredicate<S, String> hasPermission;
     private final Executor async;
+    private final UnaryOperator<ArgumentType<?>> serializer;
 
     /**
      * @param arguments      the arguments that parse each parameter type
@@ -79,11 +81,34 @@ public final class BrigadierCommandBuilder<S> {
       BiPredicate<S, String> hasPermission,
       Executor async
     ) {
+        this(arguments, contextFactory, errorHandler, hasPermission, async, UnaryOperator.identity());
+    }
+
+    /**
+     * @param arguments      the arguments that parse each parameter type
+     * @param contextFactory creates the value for parameters the platform injects, such as a context object
+     * @param errorHandler   receives the source and the error of a command that did not run
+     * @param hasPermission  returns true if the source holds a permission node
+     * @param async          runs commands marked {@code @Async}
+     * @param serializer     turns each argument type into one the platform can serialize, such as
+     *                       {@link VanillaArgumentTypes#serializable}
+     *
+     * @since 0.1.12
+     */
+    public BrigadierCommandBuilder(
+      BrigadierArguments<S> arguments,
+      Function<CommandContext<S>, ?> contextFactory,
+      BiConsumer<S, Throwable> errorHandler,
+      BiPredicate<S, String> hasPermission,
+      Executor async,
+      UnaryOperator<ArgumentType<?>> serializer
+    ) {
         this.arguments = arguments;
         this.contextFactory = contextFactory;
         this.errorHandler = errorHandler;
         this.hasPermission = hasPermission;
         this.async = async;
+        this.serializer = serializer;
     }
 
     /**
@@ -234,7 +259,7 @@ public final class BrigadierCommandBuilder<S> {
     }
 
     private RequiredArgumentBuilder<S, ?> argument(Element<S> element) {
-        RequiredArgumentBuilder<S, ?> builder = RequiredArgumentBuilder.argument(element.name(), element.argument().argumentType());
+        RequiredArgumentBuilder<S, ?> builder = RequiredArgumentBuilder.argument(element.name(), serializer.apply(element.argument().argumentType()));
         SuggestionProvider<S> suggestions = suggestions(element);
         if (suggestions != null) builder.suggests(suggestions);
         return builder;

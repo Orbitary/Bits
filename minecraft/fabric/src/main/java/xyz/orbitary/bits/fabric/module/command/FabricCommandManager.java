@@ -15,6 +15,7 @@ import xyz.orbitary.bits.lifecycle.manager.BitsModule;
 import xyz.orbitary.bits.log.Logger;
 import xyz.orbitary.bits.mc.module.command.BrigadierArguments;
 import xyz.orbitary.bits.mc.module.command.BrigadierCommandBuilder;
+import xyz.orbitary.bits.mc.module.command.VanillaArgumentTypes;
 import xyz.orbitary.bits.module.command.CommandDefinition;
 import xyz.orbitary.bits.module.command.CommandScanner;
 
@@ -106,7 +107,8 @@ public class FabricCommandManager<S> implements BitsModule {
           contextFactory,
           errorHandler,
           hasPermission,
-          runnable -> Bits.get().runLaterAsync(runnable, 0)
+          runnable -> Bits.get().runLaterAsync(runnable, 0),
+          VanillaArgumentTypes::serializable
         );
         List<LiteralArgumentBuilder<S>> roots = builder.build(definitions);
 

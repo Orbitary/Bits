@@ -21,6 +21,7 @@ import xyz.orbitary.bits.log.Logger;
 import xyz.orbitary.bits.mc.module.command.BrigadierArguments;
 import xyz.orbitary.bits.mc.module.command.CommandErrors;
 import xyz.orbitary.bits.mc.module.command.BrigadierCommandBuilder;
+import xyz.orbitary.bits.mc.module.command.VanillaArgumentTypes;
 import xyz.orbitary.bits.module.command.CommandDefinition;
 import xyz.orbitary.bits.module.command.CommandScanner;
 
@@ -66,7 +67,8 @@ public final class PaperCommandManager implements BitsModule {
           context -> new PaperCommandContext(context.getSource()),
           (source, error) -> source.getBukkitSender().sendMessage(Component.text(CommandErrors.message(error), NamedTextColor.RED)),
           (source, node) -> source.getBukkitSender().hasPermission(node),
-          runnable -> Bits.get().runLaterAsync(runnable, 0)
+          runnable -> Bits.get().runLaterAsync(runnable, 0),
+          VanillaArgumentTypes::serializable
         );
 
         List<LiteralArgumentBuilder<CommandSourceStack>> roots = builder.build(definitions);

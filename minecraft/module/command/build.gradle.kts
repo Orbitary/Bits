@@ -5,13 +5,22 @@
  * Copyright (c) 2023-2026 ImBit
  */
 
+plugins {
+    alias(fabricLibs.plugins.fabric.loom)
+}
+
+val minecraftVersion = providers.gradleProperty("fabricMc").orNull ?: "26.4"
+
 repositories {
     maven { url = uri("https://libraries.minecraft.net") }
+    maven { url = uri("https://maven.fabricmc.net/") }
 }
 
 base.archivesName.set("minecraft-command")
 
 dependencies {
+    minecraft("com.mojang:minecraft:$minecraftVersion")
+
     api(project(":api:module:command"))
     api(rootProject.libs.brigadier)
 
