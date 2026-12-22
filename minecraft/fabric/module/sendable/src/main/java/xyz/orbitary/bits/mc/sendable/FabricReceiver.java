@@ -7,18 +7,20 @@
 
 package xyz.orbitary.bits.mc.sendable;
 
+import net.kyori.adventure.text.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.ServerPlayer;
 
+import xyz.orbitary.bits.mc.sendable.mojang.MojangReceiver;
+
 import java.util.Collection;
-import java.util.List;
 import java.util.UUID;
 
 
 /**
  * A wrapper around a server player, allowing us to abstract the platform.
  */
-public interface FabricReceiver extends Receiver {
+public interface FabricReceiver extends MojangReceiver {
 
     static FabricReceiver from(final ServerPlayer player) {
         return new FabricReceiver() {
@@ -54,14 +56,11 @@ public interface FabricReceiver extends Receiver {
         return getPlayer().getUUID();
     }
 
-    ServerPlayer getPlayer();
-
-    void sendPackets(final Packet<?> packets);
-
-    default void sendPackets(final Packet<?>... packets) {
-        sendPackets(List.of(packets));
+    @Override
+    default net.minecraft.network.chat.Component asVanilla(Component component) {
+        return FabricComponents.asVanilla(component);
     }
 
-    void sendPackets(final Collection<? extends Packet<?>> packets);
+    ServerPlayer getPlayer();
 
 }

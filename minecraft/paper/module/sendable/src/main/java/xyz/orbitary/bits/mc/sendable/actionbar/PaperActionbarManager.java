@@ -7,26 +7,13 @@
 
 package xyz.orbitary.bits.mc.sendable.actionbar;
 
-import io.papermc.paper.adventure.PaperAdventure;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentBuilder;
-import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 
-import xyz.orbitary.bits.mc.sendable.PaperReceiver;
-import xyz.orbitary.bits.mc.sendable.Receiver;
-import xyz.orbitary.bits.mc.sendable.impl.actionbar.ActionbarManager;
+import xyz.orbitary.bits.mc.sendable.mojang.MojangActionbarManager;
 
 
-public class PaperActionbarManager extends ActionbarManager {
-
-    @Override
-    protected void sendActionbar(Receiver receiver, Component content) {
-        if (!(receiver instanceof PaperReceiver paperReceiver)) return;
-
-        paperReceiver.sendPackets(new ClientboundSetActionBarTextPacket(
-          PaperAdventure.asVanillaNullToEmpty(content)
-        ));
-    }
+public class PaperActionbarManager extends MojangActionbarManager {
 
     /**
      * Merges the given actionbar. A more refined implementation may want to ZEROWIDTH the new content to have more control over spacing and ordering.

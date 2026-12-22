@@ -53,3 +53,5 @@ tasks {
         enabled = false
     }
 }
+
+sourceSets.main.get().java.srcDir(project(":minecraft:module:sendable").file("src/mojang/java"))

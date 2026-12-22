@@ -7,24 +7,9 @@
 
 package xyz.orbitary.bits.mc.sendable.actionbar;
 
-import net.kyori.adventure.text.Component;
-import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
-
-import xyz.orbitary.bits.mc.sendable.FabricComponents;
-import xyz.orbitary.bits.mc.sendable.FabricReceiver;
-import xyz.orbitary.bits.mc.sendable.Receiver;
-import xyz.orbitary.bits.mc.sendable.impl.actionbar.ActionbarManager;
+import xyz.orbitary.bits.mc.sendable.mojang.MojangActionbarManager;
 
 
-public class FabricActionbarManager extends ActionbarManager {
-
-    @Override
-    protected void sendActionbar(Receiver receiver, Component content) {
-        if (!(receiver instanceof FabricReceiver fabricReceiver)) return;
-
-        fabricReceiver.sendPackets(new ClientboundSetActionBarTextPacket(
-          FabricComponents.asVanilla(content)
-        ));
-    }
+public class FabricActionbarManager extends MojangActionbarManager {
 
 }

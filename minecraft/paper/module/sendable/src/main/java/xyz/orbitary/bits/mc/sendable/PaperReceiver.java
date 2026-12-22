@@ -7,19 +7,22 @@
 
 package xyz.orbitary.bits.mc.sendable;
 
+import io.papermc.paper.adventure.PaperAdventure;
+import net.kyori.adventure.text.Component;
 import net.minecraft.network.protocol.Packet;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 
+import xyz.orbitary.bits.mc.sendable.mojang.MojangReceiver;
+
 import java.util.Collection;
-import java.util.List;
 import java.util.UUID;
 
 
 /**
  * A wrapper around a Bukkit player, allowing us to abstract the platform.
  */
-public interface PaperReceiver extends Receiver {
+public interface PaperReceiver extends MojangReceiver {
 
     static PaperReceiver from(final Player player) {
         return new PaperReceiver() {
@@ -57,14 +60,11 @@ public interface PaperReceiver extends Receiver {
         return getPlayer().getUniqueId();
     }
 
-    Player getPlayer();
-
-    void sendPackets(final Packet<?> packets);
-
-    default void sendPackets(final Packet<?>... packets) {
-        sendPackets(List.of(packets));
+    @Override
+    default net.minecraft.network.chat.Component asVanilla(Component component) {
+        return PaperAdventure.asVanillaNullToEmpty(component);
     }
 
-    void sendPackets(final Collection<? extends Packet<?>> packets);
+    Player getPlayer();
 
 }
