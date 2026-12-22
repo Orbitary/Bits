@@ -27,6 +27,7 @@ import net.minecraft.commands.arguments.DoubleArgument;
 import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.LongArgument;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.server.level.ServerPlayer;
@@ -63,6 +64,7 @@ final class VersionedCommandNodes {
         if (type instanceof LongArgumentType number) return LongArgument.longArg(number.getMinimum(), number.getMaximum());
         if (type instanceof FloatArgumentType number) return FloatArgument.floatArg(number.getMinimum(), number.getMaximum());
         if (type instanceof DoubleArgumentType number) return DoubleArgument.doubleArg(number.getMinimum(), number.getMaximum());
+        if (type instanceof SerializableArgument.BrigadierWrapper<?>) return type;
         throw new IllegalArgumentException("No Minecraft 26.4 argument type for " + type.getClass().getName());
     }
 
