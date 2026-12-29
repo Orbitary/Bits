@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "xyz.orbitary.bits.fabric.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "server": [
+    "SpectatorGuiClickMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

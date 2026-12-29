@@ -41,6 +41,7 @@ rootProject.name = "Bits"
 include("api")
 include("api:module:command")
 include("api:module:event")
+include("api:module:gui")
 
 include("minecraft")
 include("minecraft:module:command")
@@ -50,6 +51,7 @@ include("minecraft:paper")
 include("minecraft:paper:module:command")
 include("minecraft:paper:module:sendable")
 include("minecraft:paper:module:effect")
+include("minecraft:paper:module:gui")
 include("minecraft:paper:bundle")
 
 include("minecraft:velocity")

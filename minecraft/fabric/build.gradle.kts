@@ -72,10 +72,12 @@ dependencies {
     api(project(":minecraft"))
     api(project(":minecraft:module:command"))
     api(project(":minecraft:fabric:module:sendable"))
+    api(project(":api:module:gui"))
     transitiveInclude(project(":minecraft"))
     transitiveInclude(project(":minecraft:module:command"))
     transitiveInclude(project(":minecraft:module:sendable"))
     transitiveInclude(project(":minecraft:fabric:module:sendable"))
+    transitiveInclude(project(":api:module:gui"))
 
     api("net.kyori:adventure-platform-fabric:7.3.0")
     api("me.lucko:fabric-permissions-api:0.7.2")
@@ -108,6 +110,9 @@ tasks {
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(25))
 }
+
+sourceSets.main.get().java.srcDir(rootProject.file("minecraft/module/gui/src/mojang/java"))
+sourceSets.main.get().java.srcDir(rootProject.file("minecraft/module/gui/release/$fabricMc/java"))
 
 afterEvaluate {
     dependencies {

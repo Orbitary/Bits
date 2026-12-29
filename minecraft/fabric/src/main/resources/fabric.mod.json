@@ -18,6 +18,9 @@
       "xyz.orbitary.bits.fabric.BitsClientInitializer"
     ]
   },
+  "mixins": [
+    "bits.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.19.3",
     "minecraft": "~${minecraftVersion}",
