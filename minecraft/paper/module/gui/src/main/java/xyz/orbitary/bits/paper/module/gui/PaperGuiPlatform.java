@@ -13,14 +13,27 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.inventory.ItemStack;
+import xyz.orbitary.bits.module.gui.GuiViewer;
 import xyz.orbitary.bits.module.gui.Window;
 import xyz.orbitary.bits.mc.module.gui.GuiMenu;
 import xyz.orbitary.bits.mc.module.gui.GuiPlatform;
 import xyz.orbitary.bits.mc.module.gui.GuiSessions;
 
 import java.util.OptionalInt;
+import java.util.function.BiFunction;
 
 final class PaperGuiPlatform implements GuiPlatform<ItemStack> {
+
+    private final BiFunction<ItemStack, GuiViewer, ItemStack> transform;
+
+    PaperGuiPlatform(BiFunction<ItemStack, GuiViewer, ItemStack> transform) {
+        this.transform = transform;
+    }
+
+    @Override
+    public ItemStack transform(ItemStack item, GuiViewer viewer) {
+        return transform.apply(item, viewer);
+    }
 
     @Override
     public net.minecraft.world.item.ItemStack toItemStack(ItemStack item) {

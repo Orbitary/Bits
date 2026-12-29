@@ -7,7 +7,9 @@
 
 package xyz.orbitary.bits.module.gui;
 
+import java.util.List;
 import java.util.Objects;
+import java.util.stream.IntStream;
 
 /**
  * A slot of a window. Menu slots count from the top left. Player slots count from the hotbar, then the inventory.
@@ -59,6 +61,24 @@ public record GuiSlot(
      */
     public static GuiSlot of(SlotType type, int index) {
         return new GuiSlot(index, type);
+    }
+
+    /**
+     * Several slots of one inventory, in the order given.
+     *
+     * @since 0.3.0
+     */
+    public static List<GuiSlot> many(SlotType type, int... indices) {
+        return IntStream.of(indices).mapToObj(index -> new GuiSlot(index, type)).toList();
+    }
+
+    /**
+     * All 36 slots of the player's inventory.
+     *
+     * @since 0.3.0
+     */
+    public static List<GuiSlot> player() {
+        return IntStream.range(0, 36).mapToObj(index -> new GuiSlot(index, SlotType.PLAYER)).toList();
     }
 
 }

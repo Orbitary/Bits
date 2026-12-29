@@ -186,7 +186,6 @@ public final class GuiLayers {
          * @since 0.4.0
          */
         public GuiLayer<I> build() {
-            if (contentSlots.isEmpty()) throw new IllegalStateException("A pagination needs at least one content slot");
 
             GuiLayer<I> layer = GuiLayer.empty();
             var empty = emptySlot;
@@ -221,6 +220,7 @@ public final class GuiLayers {
         }
 
         private int pageCount(int size) {
+            if (contentSlots.isEmpty()) return 1;
             return Math.max(1, (size + contentSlots.size() - 1) / contentSlots.size());
         }
 

@@ -20,6 +20,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 import org.jetbrains.annotations.Nullable;
+import xyz.orbitary.bits.log.Logger;
 import xyz.orbitary.bits.module.gui.ClickType;
 import xyz.orbitary.bits.module.gui.Frame;
 import xyz.orbitary.bits.module.gui.GuiSlot;
@@ -126,7 +127,11 @@ public abstract class GuiMenu<I> extends AbstractContainerMenu {
         ClickType click = clickType(containerInput, buttonNum);
         GuiSlot slot = guiSlot(slotIndex);
         if (click == null || slot == null) return;
-        window.click(slot, click, player.tickCount);
+        try {
+            window.click(slot, click, player.tickCount);
+        } catch (RuntimeException exception) {
+            Logger.exception("A GUI click handler failed in " + window.gui().key(), exception);
+        }
     }
 
     @Override

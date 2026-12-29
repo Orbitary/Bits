@@ -66,10 +66,12 @@ public final class LiveGuiItem<I> {
     }
 
     List<String> states(long tick) {
-        List<String> names = new ArrayList<>();
-        if (locked.getAsBoolean()) names.add("locked");
-        if (tick < pressedUntil) names.add("pressed");
-        names.addAll(stateNames.get());
+        List<String> names = new ArrayList<>(stateNames.get());
+        if (locked.getAsBoolean()) {
+            names.add("locked");
+        } else if (tick < pressedUntil) {
+            names.add("pressed");
+        }
         return List.copyOf(names);
     }
 

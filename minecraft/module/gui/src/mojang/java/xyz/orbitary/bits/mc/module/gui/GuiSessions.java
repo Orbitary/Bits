@@ -18,13 +18,16 @@ import xyz.orbitary.bits.module.gui.GuiViewer;
 import xyz.orbitary.bits.module.gui.Window;
 import xyz.orbitary.bits.module.gui.WindowStack;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 /**
  * The GUIs open for each player on a platform. Each player has one {@link WindowStack}, and the top window is the
@@ -116,7 +119,22 @@ public final class GuiSessions<I> {
      * @since 0.4.0
      */
     public void updateAll() {
-        stacks.values().forEach(stack -> stack.top().ifPresent(Window::markDirty));
+        updateAll(_ -> true);
+    }
+
+    public void updateAll(Predicate<? super Window<I>> filter) {
+        windows(filter).forEach(Window::markDirty);
+    }
+
+    public Optional<Window<I>> window(UUID player) {
+        return Optional.ofNullable(stacks.get(player)).flatMap(WindowStack::top);
+    }
+
+    public List<Window<I>> windows(Predicate<? super Window<I>> filter) {
+        return stacks.values().stream()
+          .flatMap(stack -> stack.top().stream())
+          .filter(filter)
+          .toList();
     }
 
     /**

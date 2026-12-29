@@ -247,4 +247,19 @@ class GuiFaultsTest {
         assertEquals(title, frame(restarted, 0).title());
     }
 
+    @Test
+    void heldWindowIgnoresClicksUntilReleased() {
+        AtomicInteger clicks = new AtomicInteger();
+        Window<String> window = gui(TEXT, Component::empty).buildWindow(new Viewer());
+        window.addLayer(GuiLayers.filled(GuiItem.basic("a").cooldown(0).onClick(_ -> clicks.incrementAndGet()).build()).slots(FIRST).build());
+
+        Runnable release = window.hold();
+        window.click(FIRST, ClickType.LEFT, 1);
+        assertEquals(0, clicks.get());
+
+        release.run();
+        release.run();
+        window.click(FIRST, ClickType.LEFT, 2);
+        assertEquals(1, clicks.get());
+    }
 }

@@ -23,10 +23,15 @@ import xyz.orbitary.bits.BitsPaper;
 import xyz.orbitary.bits.lifecycle.manager.BitsModule;
 import xyz.orbitary.bits.mc.module.gui.GuiSessions;
 import xyz.orbitary.bits.module.gui.Gui;
+import xyz.orbitary.bits.module.gui.GuiViewer;
 import xyz.orbitary.bits.module.gui.Window;
 
+import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Shows server-side chest and hopper GUIs on Paper and Folia. Every change to a player's screen runs on that player's
@@ -36,7 +41,21 @@ import java.util.function.Function;
  */
 public final class PaperGuis implements BitsModule, Listener {
 
-    private final GuiSessions<ItemStack> sessions = GuiSessions.of(new PaperGuiPlatform());
+    private final GuiSessions<ItemStack> sessions;
+
+    public PaperGuis() {
+        this((item, _) -> item);
+    }
+
+    /**
+     * @param transform applied to every item just before a viewer sees it, for example to translate it.
+     *                  It must not mutate its input.
+     *
+     * @since 0.3.0
+     */
+    public PaperGuis(BiFunction<ItemStack, GuiViewer, ItemStack> transform) {
+        this.sessions = GuiSessions.of(new PaperGuiPlatform(transform));
+    }
 
     @Override
     public void startup() {
@@ -103,9 +122,22 @@ public final class PaperGuis implements BitsModule, Listener {
         sessions.updateAll();
     }
 
+    public void updateAll(Predicate<? super Window<ItemStack>> filter) {
+        sessions.updateAll(filter);
+    }
+
+    public Optional<Window<ItemStack>> window(Player player) {
+        return sessions.window(player.getUniqueId());
+    }
+
+    public List<Window<ItemStack>> windows(Predicate<? super Window<ItemStack>> filter) {
+        return sessions.windows(filter);
+    }
+
     /**
-     * Lets a spectator click a menu of this module. Paper refuses spectator clicks before the menu sees them, so the
-     * refusal is lifted only for a spectator whose open screen is one of these menus.
+     * Lets every click on a menu of this module reach the menu, which never moves an item. Without this, a
+     * cancelled event (Paper cancels spectator clicks, and item protection listeners cancel clicks on locked
+     * items) would leave the GUI dead.
      *
      * @param event the click
      *
@@ -115,7 +147,7 @@ public final class PaperGuis implements BitsModule, Listener {
     public void onClick(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof CraftHumanEntity human)) return;
         net.minecraft.world.entity.player.Player handle = human.getHandle();
-        if (handle.isSpectator() && handle.containerMenu instanceof PaperGuiMenu) event.setResult(Event.Result.ALLOW);
+        if (handle.containerMenu instanceof PaperGuiMenu) event.setResult(Event.Result.ALLOW);
     }
 
     private <T> CompletableFuture<T> onPlayer(Player player, Function<ServerPlayer, T> action) {

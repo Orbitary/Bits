@@ -9,6 +9,7 @@ package xyz.orbitary.bits.module.gui;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.jetbrains.annotations.Nullable;
 import xyz.orbitary.bits.util.component.Offset;
 
@@ -20,6 +21,8 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 /**
@@ -41,6 +44,7 @@ public final class Window<I> {
     private volatile State state = State.ACTIVE;
     private volatile boolean dirty = true;
     private volatile long renderAt = Long.MAX_VALUE;
+    private final AtomicInteger holds = new AtomicInteger();
 
     Window(Gui<I> gui, GuiViewer viewer) {
         this.gui = gui;
@@ -133,6 +137,23 @@ public final class Window<I> {
      *
      * @since 0.4.0
      */
+    /**
+     * Ignores clicks on this window until the returned handle runs, for handlers that finish asynchronously.
+     * <p>
+     * Holds stack, running a handle more than once does nothing, and the handle is safe to run from any thread.
+     *
+     * @return the handle releasing this hold
+     *
+     * @since 0.3.0
+     */
+    public Runnable hold() {
+        holds.incrementAndGet();
+        AtomicBoolean released = new AtomicBoolean();
+        return () -> {
+            if (released.compareAndSet(false, true)) holds.decrementAndGet();
+        };
+    }
+
     public <T> void on(GuiProperty<T> property, Consumer<? super T> listener) {
         Consumer<T> queued = value -> {
             pending.add(() -> listener.accept(value));
@@ -178,7 +199,7 @@ public final class Window<I> {
      * @since 0.4.0
      */
     public void click(GuiSlot slot, ClickType type, long tick) {
-        if (state != State.ACTIVE) return;
+        if (state != State.ACTIVE || holds.get() > 0) return;
         Map<GuiSlot, LiveGuiItem<I>> slots = new HashMap<>();
         root.collect(slots);
         LiveGuiItem<I> item = slots.get(slot);
@@ -241,7 +262,7 @@ public final class Window<I> {
     private Component compose(List<Glyph> glyphs) {
         GuiText text = gui.text();
         if (text == null) throw new IllegalStateException("GUI " + gui.key() + " has glyph components but no GuiText hook");
-        TextComponent.Builder title = Component.text();
+        TextComponent.Builder title = Component.text().color(NamedTextColor.WHITE);
         glyphs.forEach(glyph -> title.append(glyph.component().place(text, glyph.origin())));
         return title.build();
     }
