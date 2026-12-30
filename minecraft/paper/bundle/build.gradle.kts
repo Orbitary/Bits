@@ -24,10 +24,12 @@ dependencies {
     api(project(":minecraft:paper:module:sendable"))
     api(project(":minecraft:paper:module:effect"))
     api(project(":minecraft:paper:module:gui"))
+    api(project(":minecraft:paper:module:item"))
 
     shade(project(":minecraft:paper"), transitive = true)
     shade(project(":minecraft:paper:module:command"), transitive = true)
     shade(project(":minecraft:paper:module:sendable"), transitive = true)
     shade(project(":minecraft:paper:module:effect"), transitive = true)
     shade(project(":minecraft:paper:module:gui"), transitive = true)
+    shade(project(":minecraft:paper:module:item"), transitive = true)
 }

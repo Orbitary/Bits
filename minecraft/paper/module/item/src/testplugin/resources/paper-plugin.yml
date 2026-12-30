@@ -1,0 +1,10 @@
+name: BitsItemTest
+version: '0.0.0-item-test'
+main: xyz.orbitary.bits.paper.module.item.test.ItemTestPlugin
+api-version: '26.4'
+dependencies:
+  server:
+    Bits:
+      load: BEFORE
+      required: true
+      join-classpath: true

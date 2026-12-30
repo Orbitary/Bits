@@ -28,6 +28,7 @@ Minecraft 26.1 - 26.4
 - **Sendable lifecycle builders**: actionbars, sidebars, bossbars, titles, tablists and waypoints.
 - **Automatic text formatting**: and common plugin utilities.
 - **Useful utilities**: Color, Sound, Location, Item, Math, Permission, cooldown and effect APIs.
+- **Custom items**: one definition per item for Paper and Fabric servers with vanilla clients (experimental, see [docs/items.md](docs/items.md)).
 
 
 ## API

@@ -50,6 +50,7 @@ jobs:
           :minecraft:paper:module:sendable:compileJava
           :minecraft:paper:module:effect:compileJava
           :minecraft:paper:module:gui:compileJava
+          :minecraft:paper:module:item:compileJava
           :minecraft:fabric:compileJava
           :minecraft:fabric:compileClientJava
           :minecraft:velocity:compileJava
@@ -115,6 +116,7 @@ jobs:
           :minecraft:paper:module:sendable:publish
           :minecraft:paper:module:effect:publish
           :minecraft:paper:module:gui:publish
+          :minecraft:paper:module:item:publish
           :minecraft:paper:bundle:publish
           :minecraft:fabric:publish
           :minecraft:velocity:publish

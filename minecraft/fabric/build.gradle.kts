@@ -73,11 +73,13 @@ dependencies {
     api(project(":minecraft:module:command"))
     api(project(":minecraft:fabric:module:sendable"))
     api(project(":api:module:gui"))
+    api(project(":api:module:item"))
     transitiveInclude(project(":minecraft"))
     transitiveInclude(project(":minecraft:module:command"))
     transitiveInclude(project(":minecraft:module:sendable"))
     transitiveInclude(project(":minecraft:fabric:module:sendable"))
     transitiveInclude(project(":api:module:gui"))
+    transitiveInclude(project(":api:module:item"))
 
     api("net.kyori:adventure-platform-fabric:7.3.0")
     api("me.lucko:fabric-permissions-api:0.7.2")
@@ -104,6 +106,13 @@ tasks {
         filesMatching("fabric.mod.json") {
             expand("version" to project.version, "minecraftVersion" to fabricMc)
         }
+
+        val (major, minor) = fabricMc.split('.').map { it.toInt() }
+        if (major < 26 || (major == 26 && minor < 3)) {
+            filesMatching("bits.mixins.json") {
+                filter { line -> line.takeUnless { "ItemLeftClickMixin" in it } }
+            }
+        }
     }
 }
 
@@ -112,6 +121,7 @@ java {
 }
 
 sourceSets.main.get().java.srcDir(rootProject.file("minecraft/module/gui/src/mojang/java"))
+sourceSets.main.get().java.srcDir(rootProject.file("minecraft/module/item/src/mojang/java"))
 sourceSets.main.get().java.srcDir(rootProject.file("minecraft/module/gui/release/$fabricMc/java"))
 
 afterEvaluate {
@@ -121,5 +131,26 @@ afterEvaluate {
             if (id is ProjectComponentIdentifier) include(project(id.projectPath))
             else include(it.moduleVersion.id.toString())
         }
+    }
+}
+
+val gametest = sourceSets.create("gametest") {
+    compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
+    runtimeClasspath += sourceSets.main.get().output + sourceSets.main.get().runtimeClasspath
+}
+gametest.java.srcDir(rootProject.file("minecraft/module/item/src/mojangTest/java"))
+
+dependencies {
+    if (fabricApi == null) "gametestRuntimeOnly"(fabricLibs.fabric.api)
+    else "gametestRuntimeOnly"("net.fabricmc.fabric-api:fabric-api:$fabricApi")
+}
+
+loom {
+    mods.create("bits-gametest") { sourceSet(gametest) }
+    runs.create("gameTest") {
+        server()
+        source(gametest)
+        vmArgs("-Dfabric-api.gametest", "-Dfabric-api.gametest.report-file=${layout.buildDirectory.file("gametest.xml").get().asFile}")
+        runDir("build/run/gametest")
     }
 }

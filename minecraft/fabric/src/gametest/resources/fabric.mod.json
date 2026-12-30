@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "bits-gametest",
+  "version": "1",
+  "environment": "*",
+  "entrypoints": { "fabric-gametest": ["xyz.orbitary.bits.test.FabricItemsGameTest", "xyz.orbitary.bits.test.ItemEngineGameTest", "xyz.orbitary.bits.test.ItemGuardGameTest", "xyz.orbitary.bits.test.ItemRecipeGameTest", "xyz.orbitary.bits.test.ItemTagGameTest", "xyz.orbitary.bits.test.ItemTriggerGameTest", "xyz.orbitary.bits.test.ItemUpdateGameTest", "xyz.orbitary.bits.test.ItemViewGameTest"] }
+}
