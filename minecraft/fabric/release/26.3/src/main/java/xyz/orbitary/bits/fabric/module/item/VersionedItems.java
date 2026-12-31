@@ -17,12 +17,23 @@ import net.minecraft.world.item.crafting.RecipeMap;
 
 import java.util.Set;
 
+
+/**
+ * Differences of Minecraft 26.3 for custom items.
+ *
+ * @since 0.4.0
+ */
 final class VersionedItems {
+
+    private VersionedItems() {}
+
+    /** The recipes without those of Bits, which {@link RecipeMap} adds again by itself. */
+    static RecipeMap loadedRecipes(MinecraftServer server, RecipeMap current, Set<RecipeHolder<?>> own) {
+        return RecipeMap.create(server.reloadableRegistries().lookup().lookupOrThrow(Registries.RECIPE));
+    }
+
     static void swing(ServerPlayer player, InteractionHand hand, ItemStack stack) {
         player.swingAndResetAttackStrength(hand, stack.getInteractAnimation(), true);
     }
 
-    static RecipeMap recipes(MinecraftServer server, RecipeMap current, Set<RecipeHolder<?>> created) {
-        return RecipeMap.create(server.reloadableRegistries().lookup().lookupOrThrow(Registries.RECIPE));
-    }
 }

@@ -61,10 +61,10 @@ import java.util.stream.Stream;
 public final class FabricItemRecipes {
     private static volatile @Nullable FabricItemRecipes installed;
 
-    private static final Set<RecipeHolder<?>> CREATED = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<>()));
-
     private final FabricItems items;
     private static final Map<ResourceKey<Recipe<?>>, RecipeHolder<?>> ADDED = new ConcurrentHashMap<>();
+    /** Every holder that {@link #add} ever made. By identity, because holders with the same ID are equal. */
+    private static final Set<RecipeHolder<?>> OWN = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<>()));
 
     /**
      * Creates the recipe builder of one server.
@@ -140,10 +140,10 @@ public final class FabricItemRecipes {
     public void add(Key id, Recipe<?> recipe) {
         ResourceKey<Recipe<?>> key = recipeKey(id);
         RecipeHolder<?> holder = new RecipeHolder<>(key, recipe);
-        CREATED.add(holder);
         if (ADDED.putIfAbsent(key, holder) != null) {
             throw new IllegalStateException("A recipe with the ID " + id + " is already added");
         }
+        OWN.add(holder);
         publish();
     }
 
@@ -202,16 +202,16 @@ public final class FabricItemRecipes {
     }
 
     /**
-     * @param current the recipes the server has now, which may include recipes added earlier
+     * @param current the recipes the server has now
      *
-     * @return the server's own recipes with the currently added recipes included
+     * @return the server's own recipes with the added recipes included
      *
      * @since 0.4.0
      */
     public static RecipeMap rebuiltRecipes(RecipeMap current) {
-        FabricItemRecipes instance = installed;
-        MinecraftServer server = instance == null ? null : instance.items.server();
-        return server == null || CREATED.isEmpty() ? current : VersionedItems.recipes(server, current, CREATED);
+        FabricItemRecipes recipes = installed;
+        MinecraftServer server = recipes == null ? null : recipes.items.server();
+        return server == null || OWN.isEmpty() ? current : VersionedItems.loadedRecipes(server, current, OWN);
     }
 
     /**
@@ -245,7 +245,7 @@ public final class FabricItemRecipes {
     }
 
     private ItemStackTemplate template(Key result, int amount) {
-        return ItemStackTemplate.fromNonEmptyStack(items.stack(items.registry().item(result).orElseThrow())).withCount(amount);
+        return ItemStackTemplate.fromNonEmptyStack(items.stack(items.registry().item(result).orElseThrow()).copyWithCount(amount));
     }
 
     private static Recipe.CommonInfo commonInfo() {
