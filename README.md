@@ -70,18 +70,18 @@ repositories {
 
 dependencies {
     // Core API (required)
-    compileOnly 'xyz.orbitary.bits:api:0.2.0'
+    compileOnly "xyz.orbitary.bits:api:0.3.0"
 
     // Platform implementations
-    compileOnly 'xyz.orbitary.bits.paper:paper:0.2.0-26.3'
-    compileOnly 'xyz.orbitary.bits.velocity:velocity:0.2.0-26.3'
-    compileOnly 'xyz.orbitary.bits.fabric:fabric:0.2.0-26.3'
+    compileOnly "xyz.orbitary.bits.paper:paper:0.3.0-26.3"
+    compileOnly "xyz.orbitary.bits.velocity:velocity:0.3.0-26.3"
+    compileOnly "xyz.orbitary.bits.fabric:fabric:0.3.0-26.3"
 
     // Optional: Platform-specific modules
-    compileOnly 'xyz.orbitary.bits.paper:sendable:0.2.0-26.3'
-    compileOnly 'xyz.orbitary.bits.velocity:sendable:0.2.0-26.3'
-    compileOnly 'xyz.orbitary.bits.paper:command:0.2.0-26.3'
-    compileOnly 'xyz.orbitary.bits.velocity:command:0.2.0-26.3'
+    compileOnly "xyz.orbitary.bits.paper:sendable:0.3.0-26.3"
+    compileOnly "xyz.orbitary.bits.velocity:sendable:0.3.0-26.3"
+    compileOnly "xyz.orbitary.bits.paper:command:0.3.0-26.3"
+    compileOnly "xyz.orbitary.bits.velocity:command:0.3.0-26.3"
 }
 ```
 
@@ -109,23 +109,23 @@ dependencies {
 </dependency>
 
 <!-- Platform implementations -->
-<!-- Platform artifacts are suffixed per Minecraft version: 0.2.0-26.3 = Bits 0.2.0 built for MC 26.3 -->
+<!-- Platform artifacts are suffixed per Minecraft version: 0.3.0-26.3 = Bits 0.3.0 built for MC 26.3 -->
 <dependency>
     <groupId>xyz.orbitary.bits.paper</groupId>
     <artifactId>paper</artifactId>
-    <version>0.2.0-26.3</version>
+    <version>0.3.0-26.3</version>
     <scope>provided</scope>
 </dependency>
 <dependency>
     <groupId>xyz.orbitary.bits.velocity</groupId>
     <artifactId>velocity</artifactId>
-    <version>0.2.0-26.3</version>
+    <version>0.3.0-26.3</version>
     <scope>provided</scope>
 </dependency>
 <dependency>
     <groupId>xyz.orbitary.bits.fabric</groupId>
     <artifactId>fabric</artifactId>
-    <version>0.2.0-26.3</version>
+    <version>0.3.0-26.3</version>
     <scope>provided</scope>
 </dependency>
 </dependencies>
