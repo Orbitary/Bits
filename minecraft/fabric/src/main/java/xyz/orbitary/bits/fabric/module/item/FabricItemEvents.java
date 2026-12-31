@@ -439,7 +439,7 @@ public final class FabricItemEvents {
     }
 
     private static InteractionResult result(ServerPlayer player, InteractionHand hand, ItemStack stack, ItemDispatcher.Outcome outcome) {
-        if (outcome.result() == ItemResult.SUCCESS) player.swingAndResetAttackStrength(hand, stack.getInteractAnimation(), true);
+        if (outcome.result() == ItemResult.SUCCESS) VersionedItems.swing(player, hand, stack);
         if (!outcome.blocksVanilla()) return InteractionResult.PASS;
         resend(player);
         return outcome.result() == ItemResult.SUCCESS ? InteractionResult.SUCCESS : InteractionResult.FAIL;

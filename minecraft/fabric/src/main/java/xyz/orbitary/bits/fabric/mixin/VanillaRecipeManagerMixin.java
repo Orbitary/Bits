@@ -27,7 +27,6 @@ public abstract class VanillaRecipeManagerMixin {
 
     @Inject(method = "finalizeRecipeLoading", at = @At("HEAD"))
     private void bits$rebuildAdded(FeatureFlagSet enabledFlags, CallbackInfo ci) {
-        RecipeMap rebuilt = FabricItemRecipes.rebuiltRecipes();
-        if (rebuilt != null) this.recipes = rebuilt;
+        this.recipes = FabricItemRecipes.rebuiltRecipes(this.recipes);
     }
 }

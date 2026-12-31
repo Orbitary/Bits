@@ -18,15 +18,17 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -306,7 +308,7 @@ public final class ItemTriggerGameTest {
     }
 
     private static LivingEntity target(GameTestHelper helper) {
-        return helper.spawn(EntityTypes.ARMOR_STAND, new Vec3(1.0D, 2.0D, 1.0D));
+        return (ArmorStand) helper.spawn(BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("armor_stand")), new Vec3(1.0D, 2.0D, 1.0D));
     }
 
     private static <C extends ItemContext> UnaryOperator<Action<C>> recording(List<String> seen, String name) {

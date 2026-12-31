@@ -15,6 +15,12 @@ plugins {
 val fabricMc = providers.gradleProperty("fabricMc").orNull ?: "26.4"
 val fabricMcVersion = providers.gradleProperty("fabricMcVersion").orNull ?: fabricMc
 val fabricApi = providers.gradleProperty("fabricApi").orNull
+val adventureFabric = when (fabricMc) {
+    "26.1" -> "6.9.0"
+    "26.2" -> "7.1.1"
+    "26.3" -> "7.2.0"
+    else -> "7.3.0"
+}
 version = "${rootProject.version}-$fabricMc"
 
 loom {
@@ -41,6 +47,7 @@ val transitiveInclude: Configuration by configurations.creating {
 }
 
 providedApi(fabricLibs.fabric.loader)
+configurations.configureEach { resolutionStrategy.force(fabricLibs.fabric.loader.get()) }
 if (fabricApi == null) {
     providedApi(fabricLibs.fabric.api)
 }
@@ -81,7 +88,7 @@ dependencies {
     transitiveInclude(project(":api:module:gui"))
     transitiveInclude(project(":api:module:item"))
 
-    api("net.kyori:adventure-platform-fabric:7.3.0")
+    api("net.kyori:adventure-platform-fabric:$adventureFabric")
     api("me.lucko:fabric-permissions-api:0.7.2")
 
     testImplementation(platform(rootProject.libs.junit.bom))

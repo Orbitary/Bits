@@ -15,6 +15,12 @@ val fabricMc = providers.gradleProperty("fabricMc").orNull ?: "26.4"
 val fabricMcVersion = providers.gradleProperty("fabricMcVersion").orNull ?: fabricMc
 val fabricApi = providers.gradleProperty("fabricApi").orNull
 group = "xyz.orbitary.bits.fabric"
+val adventureFabric = when (fabricMc) {
+    "26.1" -> "6.9.0"
+    "26.2" -> "7.1.1"
+    "26.3" -> "7.2.0"
+    else -> "7.3.0"
+}
 version = "${rootProject.version}-$fabricMc"
 
 loom {
@@ -35,7 +41,7 @@ dependencies {
         compileOnly("net.fabricmc.fabric-api:fabric-api:$fabricApi")
     }
 
-    api("net.kyori:adventure-platform-fabric:7.3.0")
+    api("net.kyori:adventure-platform-fabric:$adventureFabric")
     api(project(":minecraft"))
     api(project(":minecraft:module:sendable"))
 
