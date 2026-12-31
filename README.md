@@ -43,18 +43,18 @@ repositories {
 
 dependencies {
     // Core API (required)
-    implementation("xyz.orbitary.bits:api:0.3.0")
+    implementation("xyz.orbitary.bits:api:0.4.0")
 
     // Platform implementations
-    implementation("xyz.orbitary.bits.paper:paper:0.3.0-26.3")
-    implementation("xyz.orbitary.bits.velocity:velocity:0.3.0-26.3")
-    implementation("xyz.orbitary.bits.fabric:fabric:0.3.0-26.3")
+    implementation("xyz.orbitary.bits.paper:paper:0.4.0-26.3")
+    implementation("xyz.orbitary.bits.velocity:velocity:0.4.0-26.3")
+    implementation("xyz.orbitary.bits.fabric:fabric:0.4.0-26.3")
 
     // Optional: Platform-specific modules
-    implementation("xyz.orbitary.bits.paper:sendable:0.3.0-26.3")
-    implementation("xyz.orbitary.bits.velocity:sendable:0.3.0-26.3")
-    implementation("xyz.orbitary.bits.paper:command:0.3.0-26.3")
-    implementation("xyz.orbitary.bits.velocity:command:0.3.0-26.3")
+    implementation("xyz.orbitary.bits.paper:sendable:0.4.0-26.3")
+    implementation("xyz.orbitary.bits.velocity:sendable:0.4.0-26.3")
+    implementation("xyz.orbitary.bits.paper:command:0.4.0-26.3")
+    implementation("xyz.orbitary.bits.velocity:command:0.4.0-26.3")
 }
 ```
 
@@ -70,18 +70,18 @@ repositories {
 
 dependencies {
     // Core API (required)
-    compileOnly "xyz.orbitary.bits:api:0.3.0"
+    compileOnly "xyz.orbitary.bits:api:0.4.0"
 
     // Platform implementations
-    compileOnly "xyz.orbitary.bits.paper:paper:0.3.0-26.3"
-    compileOnly "xyz.orbitary.bits.velocity:velocity:0.3.0-26.3"
-    compileOnly "xyz.orbitary.bits.fabric:fabric:0.3.0-26.3"
+    compileOnly "xyz.orbitary.bits.paper:paper:0.4.0-26.3"
+    compileOnly "xyz.orbitary.bits.velocity:velocity:0.4.0-26.3"
+    compileOnly "xyz.orbitary.bits.fabric:fabric:0.4.0-26.3"
 
     // Optional: Platform-specific modules
-    compileOnly "xyz.orbitary.bits.paper:sendable:0.3.0-26.3"
-    compileOnly "xyz.orbitary.bits.velocity:sendable:0.3.0-26.3"
-    compileOnly "xyz.orbitary.bits.paper:command:0.3.0-26.3"
-    compileOnly "xyz.orbitary.bits.velocity:command:0.3.0-26.3"
+    compileOnly "xyz.orbitary.bits.paper:sendable:0.4.0-26.3"
+    compileOnly "xyz.orbitary.bits.velocity:sendable:0.4.0-26.3"
+    compileOnly "xyz.orbitary.bits.paper:command:0.4.0-26.3"
+    compileOnly "xyz.orbitary.bits.velocity:command:0.4.0-26.3"
 }
 ```
 
@@ -104,7 +104,7 @@ dependencies {
 <dependency>
     <groupId>xyz.orbitary.bits</groupId>
     <artifactId>api</artifactId>
-    <version>0.3.0</version>
+    <version>0.4.0</version>
     <scope>provided</scope>
 </dependency>
 
