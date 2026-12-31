@@ -1,0 +1,72 @@
+name: Verify Variants
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-variants:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mc: "26.1"
+            paperApi: "26.1.2.build.+"
+            fabricMcVersion: "26.1.2"
+            fabricApi: "0.155.5+26.1.2"
+          - mc: "26.2"
+            paperApi: "26.2.build.+"
+            fabricMcVersion: "26.2"
+            fabricApi: "0.161.2+26.2"
+          - mc: "26.3"
+            paperApi: "26.3.build.+"
+            fabricMcVersion: "26.3"
+            fabricApi: "0.169.4+26.3"
+          - mc: "26.4"
+            paperApi: "26.4.build.+"
+            fabricMcVersion: "26.4"
+            fabricApi: "0.169.4+26.4"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: gradle
+      - run: chmod +x gradlew
+      - name: Compile Paper, Fabric and Velocity against ${{ matrix.mc }}
+        run: >-
+          ./gradlew
+          :minecraft:paper:compileJava
+          :minecraft:paper:module:command:compileJava
+          :minecraft:paper:module:sendable:compileJava
+          :minecraft:paper:module:effect:compileJava
+          :minecraft:paper:module:gui:compileJava
+          :minecraft:paper:module:item:compileJava
+          :minecraft:fabric:compileJava
+          :minecraft:fabric:compileClientJava
+          :minecraft:velocity:compileJava
+          :minecraft:velocity:module:command:compileJava
+          :minecraft:velocity:module:sendable:compileJava
+          :minecraft:fabric:module:sendable:compileJava
+          -PpaperMc=${{ matrix.mc }}
+          -PpaperApi=${{ matrix.paperApi }}
+          -PfabricMc=${{ matrix.mc }}
+          -PfabricMcVersion=${{ matrix.fabricMcVersion }}
+          -PfabricApi=${{ matrix.fabricApi }}
+          -PvelocityMc=${{ matrix.mc }}
+      - name: Test Paper, Fabric and Velocity against ${{ matrix.mc }}
+        run: >-
+          ./gradlew
+          test
+          :minecraft:fabric:runGameTest
+          -PpaperMc=${{ matrix.mc }}
+          -PpaperApi=${{ matrix.paperApi }}
+          -PfabricMc=${{ matrix.mc }}
+          -PfabricMcVersion=${{ matrix.fabricMcVersion }}
+          -PfabricApi=${{ matrix.fabricApi }}
+          -PvelocityMc=${{ matrix.mc }}
